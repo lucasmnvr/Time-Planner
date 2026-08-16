@@ -1,0 +1,120 @@
+package com.timeplanner.model;
+
+import jakarta.persistence.*;
+import com.timeplanner.model.Entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@jakarta.persistence.Entity
+@Table(name="recipes")
+public class Recipe extends Entity<Long>
+{
+    @ManyToOne
+    @JoinColumn(name="userId",nullable = false)
+    private User user;
+    @Column(name="title",nullable = false)
+    private String title;
+    @Column(name="ingredients",nullable = false)
+    private String ingredients;
+    @Column(name="preparation",nullable = false)
+    private String preparation;
+    @Column(name="calories",nullable = false)
+    private int calories;
+    @Column(name="protein",nullable = false)
+    private int protein;
+    @Column(name="carbs",nullable = false)
+    private int carbs;
+    @Column(name="fats",nullable = false)
+    private int fats;
+    @OneToMany(mappedBy = "recipe")
+    private List<Meal> meals=new ArrayList<>();
+    public Recipe(){}
+    public Recipe(User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats)
+    {
+        this.user=user;
+        this.title=title;
+        this.ingredients=ingredients;
+        this.preparation=preparation;
+        this.calories=calories;
+        this.protein=protein;
+        this.carbs=carbs;
+        this.fats=fats;
+    }
+    public Recipe(Long id, User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats)
+    {
+        super(id);
+        this.user=user;
+        this.title=title;
+        this.ingredients=ingredients;
+        this.preparation=preparation;
+        this.calories=calories;
+        this.protein=protein;
+        this.carbs=carbs;
+        this.fats=fats;
+    }
+    public User getUser()
+    {
+        return this.user;
+    }
+    public String getTitle()
+    {
+        return this.title;
+    }
+    public String getIngredients()
+    {
+        return this.ingredients;
+    }
+    public String getPreparation()
+    {
+        return this.preparation;
+    }
+    public int getCalories()
+    {
+        return this.calories;
+    }
+    public int getProtein()
+    {
+        return this.protein;
+    }
+    public int getCarbs()
+    {
+        return this.carbs;
+    }
+    public int getFats()
+    {
+        return this.fats;
+    }
+    public void setUser(User user)
+    {
+        this.user=user;
+    }
+    public void setTitle(String title)
+    {
+        this.title=title;
+    }
+    public void setIngredients(String ingredients)
+    {
+        this.ingredients=ingredients;
+    }
+    public void setPreparation(String preparation)
+    {
+        this.preparation=preparation;
+    }
+    public void setCalories(int calories)
+    {
+        this.calories=calories;
+    }
+    public void setProtein(int protein)
+    {
+        this.protein=protein;
+    }
+    public void setCarbs(int carbs)
+    {
+        this.carbs=carbs;
+    }
+    public void setFats(int fats)
+    {
+        this.fats=fats;
+    }
+}
