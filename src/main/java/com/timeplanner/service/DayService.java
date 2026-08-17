@@ -37,56 +37,56 @@ public class DayService implements DayServiceInterface
         else throw new IllegalArgumentException("This day already exists for user");
     }
 
-    public Day editMark(Long userId, LocalDate date, DayMark mark)
+    public Day editMark(Long userId, Long dayId, DayMark mark) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setMark(mark);
         return dayRepo.editDay(day);
     }
 
-    public Day editWeight(Long userId, LocalDate date, Float weight)
+    public Day editWeight(Long userId, Long dayId, Float weight) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setWeight(weight);
         return dayRepo.editDay(day);
     }
 
-    public Day editCalories(Long userId, LocalDate date, int calories)
+    public Day editCalories(Long userId, Long dayId, int calories) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setCalories(calories);
         return dayRepo.editDay(day);
     }
 
-    public Day editProtein(Long userId, LocalDate date, int protein)
+    public Day editProtein(Long userId, Long dayId, int protein) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setProtein(protein);
         return dayRepo.editDay(day);
     }
 
-    public Day editCarbs(Long userId, LocalDate date, int carbs)
+    public Day editCarbs(Long userId, Long dayId, int carbs) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setCarbs(carbs);
         return dayRepo.editDay(day);
     }
 
-    public Day editFats(Long userId, LocalDate date, int fats)
+    public Day editFats(Long userId, Long dayId, int fats) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setFats(fats);
         return dayRepo.editDay(day);
     }
 
-    public Day editSteps(Long userId, LocalDate date, int steps)
+    public Day editSteps(Long userId, Long dayId, int steps) throws RuntimeException
     {
-        Day day=getDay(userId,date);
+        Day day=getDayById(userId,dayId);
         day.setSteps(steps);
         return dayRepo.editDay(day);
     }
 
-    public void deleteDay(Long userId, Long dayId)
+    public void deleteDay(Long userId, Long dayId) throws RuntimeException
     {
         Day day=dayRepo.getDayById(dayId);
         if (day==null) throw new RuntimeException("Day not found");
@@ -94,14 +94,15 @@ public class DayService implements DayServiceInterface
         else throw new RuntimeException("Access denied!");
     }
 
-    public List<Day> getDaysOfUser(Long id)
+    public List<Day> getDaysOfUser(Long id) throws RuntimeException
     {
         User user=userRepo.getUserById(id);
         if (user==null) throw new RuntimeException("User not found!");
         else return dayRepo.getDaysOfUser(user);
     }
 
-    public Day getDay(Long userId, LocalDate date) {
+    public Day getDay(Long userId, LocalDate date) throws RuntimeException, NoResultException
+    {
         User user = userRepo.getUserById(userId);
         if (user == null) throw new RuntimeException("User not found!");
         try
@@ -110,7 +111,15 @@ public class DayService implements DayServiceInterface
         }
         catch (NoResultException e)
         {
-            throw new RuntimeException("Day does not exist");
+            throw new NoResultException("Day does not exist");
         }
+    }
+
+    public Day getDayById(Long userId, Long dayId) throws RuntimeException
+    {
+        Day day=dayRepo.getDayById(dayId);
+        if (day==null) throw new RuntimeException("Day not found");
+        if (day.getUser().getId().equals(userId)) return day;
+        else throw new RuntimeException("Access denied!");
     }
 }

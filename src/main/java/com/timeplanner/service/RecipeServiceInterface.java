@@ -17,4 +17,5 @@ public interface RecipeServiceInterface
     Recipe editFats(Long userId, Long recipeId, int fats);
     void deleteRecipe(Long userId, Long recipeId);
     List<Recipe> getRecipesOfUser(Long userId);
+    Recipe getRecipe(Long userId, Long recipeId);
 }

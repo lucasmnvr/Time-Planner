@@ -37,11 +37,11 @@ public class UserService implements UserServiceInterface
         }
         catch (NoResultException e)
         {
-            throw new RuntimeException("Invalid Credentials");
+            throw new RuntimeException("Invalid credentials!");
         }
     }
 
-    public User editUserAccount(Long id, String username, String email, String password)
+    public User editUserAccount(Long id, String username, String email, String password) throws RuntimeException, IllegalArgumentException
     {
         User user=userRepo.getUserById(id);
         if (user==null) throw new RuntimeException("User not found!");
@@ -63,7 +63,7 @@ public class UserService implements UserServiceInterface
         return userRepo.editUser(user);
     }
 
-    public void deleteUserAccount(Long id)
+    public void deleteUserAccount(Long id) throws RuntimeException
     {
         User user=userRepo.getUserById(id);
         if (user==null) throw new RuntimeException("User not found!");

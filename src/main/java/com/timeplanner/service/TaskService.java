@@ -24,7 +24,7 @@ public class TaskService implements TaskServiceInterface
         this.dayRepo=dayRepo;
     }
 
-    public Task addTask(Long userId, Long dayId, LocalTime start, LocalTime end, String description)
+    public Task addTask(Long userId, Long dayId, LocalTime start, LocalTime end, String description) throws IllegalArgumentException, RuntimeException
     {
         if (start.isAfter(end)) throw new IllegalArgumentException("StartTime cannot be after EndTime!");
         Day day=dayRepo.getDayById(dayId);
@@ -37,7 +37,7 @@ public class TaskService implements TaskServiceInterface
         else throw new RuntimeException("Access denied!");
     }
 
-    public Task editStartTime(Long userId, Long dayId, Long taskId, LocalTime start)
+    public Task editStartTime(Long userId, Long dayId, Long taskId, LocalTime start) throws RuntimeException, IllegalArgumentException
     {
         Task task=getTask(userId,dayId,taskId);
         if (start.isAfter(task.getEndTime())) throw new IllegalArgumentException("StartTime cannot be after EndTime!");
@@ -45,7 +45,7 @@ public class TaskService implements TaskServiceInterface
         return taskRepo.editTask(task);
     }
 
-    public Task editEndTime(Long userId, Long dayId, Long taskId, LocalTime end)
+    public Task editEndTime(Long userId, Long dayId, Long taskId, LocalTime end) throws RuntimeException, IllegalArgumentException
     {
         Task task=getTask(userId,dayId,taskId);
         if (end.isBefore(task.getStartTime())) throw new IllegalArgumentException("EndTime cannot be before StartTime!");
@@ -53,14 +53,14 @@ public class TaskService implements TaskServiceInterface
         return taskRepo.editTask(task);
     }
 
-    public Task editDescription(Long userId, Long dayId, Long taskId, String description)
+    public Task editDescription(Long userId, Long dayId, Long taskId, String description) throws RuntimeException
     {
         Task task=getTask(userId,dayId,taskId);
         task.setDescription(description);
         return taskRepo.editTask(task);
     }
 
-    public void deleteTask(Long userId, Long dayId, Long taskId)
+    public void deleteTask(Long userId, Long dayId, Long taskId) throws RuntimeException
     {
         Task task=getTask(userId, dayId, taskId);
         taskRepo.deleteTask(task);
@@ -74,7 +74,7 @@ public class TaskService implements TaskServiceInterface
         else throw new RuntimeException("Access denied!");
     }
 
-    public Task getTask(Long userId, Long dayId, Long taskId)
+    public Task getTask(Long userId, Long dayId, Long taskId) throws RuntimeException
     {
         Task task=taskRepo.getTaskById(taskId);
         if (task==null) throw new RuntimeException("Task not found!");
