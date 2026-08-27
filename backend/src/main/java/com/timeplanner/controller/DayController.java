@@ -14,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users/{userId}/days")
+@CrossOrigin(origins = "http://localhost:5173")
 public class DayController
 {
     private final DayServiceInterface dayService;
