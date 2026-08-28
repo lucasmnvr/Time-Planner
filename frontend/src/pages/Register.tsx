@@ -25,7 +25,7 @@ export default function Register() {
             console.log("Account registered successfully!", response.data)
             navigate('/login');
         } catch (error) {
-            console.error("Error while registering: ", error);
+            console.error("Error while registering account: ", error);
             if (axios.isAxiosError(error) && error.response) {
                 setErrorMessage(error.response.data);
             } else {
@@ -36,7 +36,7 @@ export default function Register() {
     };
 
     return (
-        <Container maxWidth="xs" sx={{mt:10}}>
+        <Container maxWidth="xs" sx={{mt:30}}>
             <Paper elevation={3} sx={{p:4, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
                 <Typography variant="h4" component="h1" gutterBottom>
                     Create Account
@@ -70,7 +70,7 @@ export default function Register() {
                         Register
                     </Button>
                     <Typography align="center">
-                        Already registered? <Link to="/login" style={{ color: '#1976d2', textDecoration: 'none' }}>Log in here!</Link>
+                        Already registered? <Link to="/login" style={{ color: '#006fa5', textDecoration: 'none' }}>Sign in</Link>
                     </Typography>
                 </Box>
             </Paper>

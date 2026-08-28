@@ -9,16 +9,22 @@ export default function App() {
     const customGreyTheme = createTheme({
         palette: {
             primary: {
-                main: '#607d8b',
-                dark: '#455a64',
+                main: '#006fa5',
+                dark: '#004561',
             },
             secondary: {
-                main: '#9e9e9e',
+                main: '#939393',
             },
             background: {
-                default: '#f4f6f8',
-                paper: '#ffffff',
+                default: '#2e2e2e',
+                paper: '#979797',
             },
+        },
+        typography: {
+            fontFamily: '"Inter", "Helvetica", "Arial", sans-serif',
+            button: {
+                textTransform: 'none'
+            }
         },
         shape: {
             borderRadius: 8,

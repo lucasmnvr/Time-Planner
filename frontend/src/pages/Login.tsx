@@ -21,6 +21,7 @@ export default function Login() {
                 password: password
             });
             console.log("Login successful!", response.data)
+            localStorage.setItem('currentUser',JSON.stringify(response.data));
             navigate('/dashboard');
         } catch (error) {
             console.error("Error while logging in: ", error);
@@ -34,8 +35,8 @@ export default function Login() {
     }
 
     return (
-        <Container maxWidth="xs" sx={{mt:10}}>
-            <Paper elevation={3} sx={{p:4, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+        <Container maxWidth="xs" sx={{mt:30}}>
+            <Paper elevation={5} sx={{p:4, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
                 <Typography variant="h4" component="h1" gutterBottom>
                     Log In
                 </Typography>
@@ -64,7 +65,7 @@ export default function Login() {
                         Log In
                     </Button>
                     <Typography align="center">
-                        Not registered? <Link to="/register" style={{ color: '#1976d2', textDecoration: 'none' }}>Register here!</Link>
+                        Not registered? <Link to="/register" style={{ color: '#006fa5', textDecoration: 'none' }}>Register here!</Link>
                     </Typography>
                 </Box>
             </Paper>
