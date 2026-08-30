@@ -11,7 +11,7 @@ import java.util.List;
 public class Recipe extends Entity<Long>
 {
     @ManyToOne
-    @JoinColumn(name="userId",nullable = false)
+    @JoinColumn(name="user_id",nullable = false)
     private User user;
     @Column(name="title",nullable = false)
     private String title;

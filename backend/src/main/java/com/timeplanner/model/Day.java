@@ -8,11 +8,13 @@ import java.util.List;
 
 
 @jakarta.persistence.Entity
-@Table(name="days")
+@Table(name="days", uniqueConstraints = {
+        @UniqueConstraint(name="UC_user_day", columnNames = {"user_id", "date"})
+})
 public class Day extends Entity<Long>
 {
     @ManyToOne
-    @JoinColumn(name="userId")
+    @JoinColumn(name="user_id")
     private User user;
     @Column(name="date", nullable = false)
     private LocalDate date;

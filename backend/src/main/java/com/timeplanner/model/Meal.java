@@ -10,10 +10,10 @@ import jakarta.persistence.Table;
 public class Meal extends Entity<Long>
 {
     @ManyToOne
-    @JoinColumn(name="dayId",nullable = false)
+    @JoinColumn(name="day_id",nullable = false)
     private Day day;
     @ManyToOne
-    @JoinColumn(name="recipeId",nullable = false)
+    @JoinColumn(name="recipe_id",nullable = false)
     private Recipe recipe;
     @Column(name="servings",nullable = false)
     private float servings;
