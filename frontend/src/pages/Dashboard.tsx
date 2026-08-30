@@ -1,4 +1,7 @@
-import {Box, Button, Divider, Avatar, Typography, IconButton, Paper, TextField} from "@mui/material";
+import {
+    Box, Button, Divider, Avatar, Typography, IconButton, Paper, TextField, Dialog, DialogTitle, DialogContent,
+    DialogActions
+} from "@mui/material";
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -10,45 +13,57 @@ import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
 import PeopleIcon from '@mui/icons-material/People';
 import ChatIcon from '@mui/icons-material/Chat';
 import AddIcon from '@mui/icons-material/Add';
-
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import CheckIcon from '@mui/icons-material/Check';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 export default function Dashboard() {
 
     const [dayData, setDayData] = useState<any>(null);
+    const [tasks, setTasks] = useState<any[]>([]);
     const [currentDate, setCurrentDate]=useState(new Date());
     const [isEditingMark, setIsEditingMark] = useState(false);
     const userString = localStorage.getItem('currentUser');
     const currentUser = userString ? JSON.parse(userString) : null;
+    const [openTaskModal, setOpenTaskModal] = useState(false);
+    const [taskStart, setTaskStart] = useState('');
+    const [taskEnd, setTaskEnd] = useState('');
+    const [taskDesc, setTaskDesc]= useState('');
 
     useEffect(() => {
         async function fetchDay() {
             if (!currentUser) return;
             try
             {
+                let currentDay=null;
                 const dateString=currentDate.toISOString().split('T')[0];
-                const response=await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
-                setDayData(response.data);
+                try
+                {
+                    const response=await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
+                    currentDay=response.data;
+                }
+                catch (error)
+                {
+                    if (axios.isAxiosError(error) && error.response && (error.response.status===404 || error.response.status===400))
+                    {
+                        const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
+                        currentDay=response.data;
+                    }
+                    else
+                    {
+                        throw error;
+                    }
+                }
+                if (currentDay)
+                {
+                    setDayData(currentDay);
+                    const tasksResponse= await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${currentDay.id}/tasks`);
+                    setTasks(tasksResponse.data);
+                }
             }
             catch (error)
             {
-                if (axios.isAxiosError(error) && error.response)
-                {
-                    if (error.response.status===404 || error.response.status===400)
-                    {
-                        try
-                        {
-                            const dateString=currentDate.toISOString().split('T')[0];
-                            const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
-                            setDayData(response.data);
-                        }
-                        catch (error)
-                        {
-                            console.error("Error while retrieving day: ", error);
-                        }
-                    }
-                }
+                console.error("Error while fetching day or tasks: ", error);
             }
         }
         fetchDay();
@@ -105,6 +120,41 @@ export default function Dashboard() {
         )
     }
 
+    async function addTask() {
+        if (!dayData || !currentUser) return;
+        try
+        {
+            const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks`, {
+                start: taskStart,
+                end: taskEnd,
+                description: taskDesc
+            });
+            const newTask=response.data;
+            setTasks([...tasks, newTask]);
+            setTaskStart('');
+            setTaskEnd('');
+            setTaskDesc('');
+            setOpenTaskModal(false);
+        }
+        catch (error)
+        {
+            console.error("Error when adding new task: ", error);
+        }
+    }
+
+    async function deleteTask(taskId: number) {
+        if (!dayData || !currentUser) return;
+        try
+        {
+            await axios.delete(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks/${taskId}`);
+            setTasks(tasks.filter(task=>task.id!==taskId));
+        }
+        catch (error)
+        {
+            console.error("Error when deleting task: ", error);
+        }
+    }
+
     const formattedDate = currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
     return (
@@ -137,9 +187,9 @@ export default function Dashboard() {
                 </Box>
             </Box>
             <Box sx={{ flexGrow: 1, p: 4, backgroundColor: '#2e2e2e', color: 'white', overflowY: 'auto' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #555', pb: 2, mb: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #555', pb: 2, mb: 2, flexShrink: 0 }}>
                     <Typography variant="h6" color="secondary">
-                        Dashboard &gt; <span style={{ color: 'white', fontWeight: 'bold' }}>Day Overiew</span>
+                        Dashboard &gt; <span style={{ color: 'white', fontWeight: 'bold' }}>Day Overview</span>
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box>
@@ -152,8 +202,8 @@ export default function Dashboard() {
                     </Box>
                 </Box>
                 {dayData ? (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <Paper sx={{ p: 3, backgroundColor: '#3e3e3e', color: 'white', width: '100%' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0}}>
+                        <Paper sx={{ p: 2, backgroundColor: '#3e3e3e', color: 'white', width: '100%', flexShrink: 0 }}>
                             <Typography variant="h6" gutterBottom>Insight</Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                 {(() => {
@@ -257,20 +307,65 @@ export default function Dashboard() {
                                 })()}
                             </Box>
                         </Paper>
-                        <Paper sx={{ p: 3, backgroundColor: '#3e3e3e', color: 'white', minHeight: '300px', flex: 1 }}>
-                            <Box sx={{display:'flex', flexDirection:'row'}}>
-                                <Typography variant="h6" gutterBottom>Tasks</Typography>
-                                <IconButton aria-label="add" sx={{color: "white", ml:"auto"}}>
+                        <Paper sx={{ p: 2, backgroundColor: '#3e3e3e', color: 'white', minHeight: '300px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', borderBottom: '2px solid #555', pb: 0.5, mb: 1 }}>
+                                <Typography variant="h6" sx={{ mb: 0 }}>Tasks</Typography>
+                                <IconButton onClick={() => setOpenTaskModal(true)} sx={{ color: "white", ml: "auto", p: 0.5 }}>
                                     <AddIcon />
                                 </IconButton>
                             </Box>
+                            <Box sx={{ flexGrow: 1, overflowY: 'auto', pr: 1 }}>
+                                {tasks && tasks.length > 0 ? (
+                                    tasks
+                                        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                                        .map((task, index) => (
+                                            <Box key={task.id || index}>
+                                                <Box sx={{
+                                                    display: 'flex', py: 0.5, px: 1, alignItems: 'center',
+                                                    '&:hover': { backgroundColor: '#4a4a4a', cursor: 'pointer', '& .delete-btn': { opacity: 1, pointerEvents: 'auto' } },
+                                                    borderRadius: 1
+                                                }}>
+                                                    <Typography sx={{ width: '105px', color: '#90caf9', fontWeight: 'bold', flexShrink: 0, fontSize: '0.9rem'}}>
+                                                        {task.startTime.substring(0, 5)} - {task.endTime.substring(0, 5)}
+                                                    </Typography>
+                                                    <Typography sx={{ color: '#e0e0e0', wordBreak: 'break-word', fontSize: '0.9rem'}}>
+                                                        {task.description}
+                                                    </Typography>
+                                                    <IconButton
+                                                        className="delete-btn"
+                                                        size="small"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            deleteTask(task.id);
+                                                        }}
+                                                        sx={{
+                                                            color: '#f44336',
+                                                            opacity: 0,
+                                                            pointerEvents: 'none',
+                                                            transition: 'opacity 0.2s ease-in-out',
+                                                            p: 0.5,
+                                                            ml: 'auto'
+                                                        }}
+                                                    >
+                                                        <DeleteIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Box>
+                                                <Divider sx={{ bgcolor: '#555' }} />
+                                            </Box>
+                                        ))
+                                ) : (
+                                    <Typography sx={{ color: 'gray', fontStyle: 'italic', mt: 2, textAlign: 'center' }}>
+                                        No tasks set for the day!
+                                    </Typography>
+                                )}
+                            </Box>
                         </Paper>
-                        <Paper sx={{ p: 3, backgroundColor: '#3e3e3e', color: 'white', minHeight: '300px', flex: 1 }}>
-                            <Typography variant="h6" gutterBottom>Notes</Typography>
+                        <Paper sx={{ p: 2, backgroundColor: '#3e3e3e', color: 'white', flexShrink: 0}}>
+                            <Typography variant="h6" gutterBottom sx={{ fontSize: '1.1rem', mb: 1 }}>Notes</Typography>
                             <TextField
                                 fullWidth
                                 multiline
-                                rows={8}
+                                rows={4}
                                 variant="outlined"
                                 placeholder="Whatever..."
                                 sx={{ backgroundColor: '#4a4a4a', borderRadius: 1, input: { color: 'white' } }}
@@ -281,6 +376,56 @@ export default function Dashboard() {
                     <Typography>Loading day data...</Typography>
                 )}
             </Box>
+
+            <Dialog
+                open={openTaskModal}
+                onClose={() => setOpenTaskModal(false)}
+                slotProps={{
+                    backdrop: {
+                        sx: { backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0, 0, 0, 0.6)' }
+                    },
+                    paper: {
+                        sx: { backgroundColor: '#3e3e3e', color: 'white', minWidth: '400px' }
+                    }
+                }}
+            >
+                <DialogTitle>Add New Task</DialogTitle>
+                <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                        <TextField
+                            label="Start Time" type="time" fullWidth variant="outlined"
+                            slotProps={{
+                                inputLabel: { shrink: true },
+                                htmlInput: { lang: 'en-GB' }
+                            }}
+                            value={taskStart} onChange={(e) => setTaskStart(e.target.value)}
+                            sx={{ input: { color: 'white' }, label: { color: 'gray' }, fieldset: { borderColor: '#777' } }}
+                        />
+                        <TextField
+                            label="End Time" type="time" fullWidth variant="outlined"
+                            slotProps={{
+                                inputLabel: { shrink: true },
+                                htmlInput: { lang: 'en-GB' }
+                            }}
+                            value={taskEnd} onChange={(e) => setTaskEnd(e.target.value)}
+                            sx={{ input: { color: 'white' }, label: { color: 'gray' }, fieldset: { borderColor: '#777' } }}
+                        />
+                    </Box>
+                    <TextField
+                        label="Description" fullWidth multiline rows={3}
+                        value={taskDesc} onChange={(e) => setTaskDesc(e.target.value)}
+                        sx={{ textarea: { color: 'white' }, label: { color: 'gray' }, fieldset: { borderColor: '#777' } }}
+                    />
+                </DialogContent>
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setOpenTaskModal(false)} sx={{ color: 'gray' }}>
+                        Cancel
+                    </Button>
+                    <Button variant="contained" onClick={addTask}>
+                        Save
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     )
 }
