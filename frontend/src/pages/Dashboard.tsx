@@ -16,6 +16,26 @@ import AddIcon from '@mui/icons-material/Add';
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import CheckIcon from '@mui/icons-material/Check';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+
+import { Popover } from '@mui/material';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
+import dayjs from 'dayjs';
+
+const darkTheme = createTheme({
+    palette: {
+        mode: 'dark',
+        primary: {
+            main: '#006fa5',
+        },
+        background: {
+            paper: '#2e2e2e',
+        }
+    },
+});
 
 export default function Dashboard() {
 
@@ -29,6 +49,23 @@ export default function Dashboard() {
     const [taskStart, setTaskStart] = useState('');
     const [taskEnd, setTaskEnd] = useState('');
     const [taskDesc, setTaskDesc]= useState('');
+    const [anchorEl, setAnchorEl]=useState<HTMLButtonElement | null>(null);
+    const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+
+    const handleCalendarOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+    }
+
+    const handleCalendarClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleDateChange = (newDate: any) => {
+        if (newDate) {
+            setCurrentDate(newDate.toDate());
+            handleCalendarClose();
+        }
+    }
 
     useEffect(() => {
         async function fetchDay() {
@@ -109,6 +146,22 @@ export default function Dashboard() {
         }
     }
 
+    const handleUpdateNotes = async (noteMessage: string) => {
+        if (!dayData || !currentUser) return;
+        try
+        {
+            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/notes`, {
+                notes: noteMessage
+            });
+            setDayData(response.data);
+            setIsEditingMark(false);
+        }
+        catch (error)
+        {
+            console.error("Error when updating notes: ", error);
+        }
+    }
+
     const renderMarkIcon = (mark: string, onClick?: () => void) => {
         const props = {onClick, sx: {cursor: 'pointer', fontSize: 45, transition: 'transform 0.2s', '&:hover': {transform: 'scale(1.1)'}}};
         if (mark=='GOOD') return <CheckIcon {...props} sx={{...props.sx, color: '#4caf50'}}/>
@@ -120,25 +173,42 @@ export default function Dashboard() {
         )
     }
 
-    async function addTask() {
+    const openEditModal = (task: any) => {
+        setEditingTaskId(task.id);
+        setTaskStart(task.startTime.substring(0, 5));
+        setTaskEnd(task.endTime.substring(0, 5));
+        setTaskDesc(task.description);
+        setOpenTaskModal(true);
+    }
+
+    const closeTaskModal = () => {
+        setOpenTaskModal(false);
+        setEditingTaskId(null);
+        setTaskStart('');
+        setTaskEnd('');
+        setTaskDesc('');
+    }
+
+    async function saveTask() {
         if (!dayData || !currentUser) return;
         try
         {
-            const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks`, {
-                start: taskStart,
-                end: taskEnd,
-                description: taskDesc
-            });
-            const newTask=response.data;
-            setTasks([...tasks, newTask]);
-            setTaskStart('');
-            setTaskEnd('');
-            setTaskDesc('');
-            setOpenTaskModal(false);
+            const payload={ start: taskStart, end: taskEnd, description: taskDesc };
+            if (editingTaskId)
+            {
+                const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks/${editingTaskId}`, payload);
+                setTasks(tasks.map(t=> t.id===editingTaskId ? response.data : t));
+            }
+            else
+            {
+                const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks`, payload);
+                setTasks([...tasks, response.data]);
+            }
+            closeTaskModal();
         }
         catch (error)
         {
-            console.error("Error when adding new task: ", error);
+            console.error("Error when saving new task: ", error);
         }
     }
 
@@ -194,7 +264,7 @@ export default function Dashboard() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box>
                             <IconButton onClick={previousDay} sx={{ color: 'white' }}><ChevronLeftIcon /></IconButton>
-                            <Button variant="outlined" startIcon={<CalendarMonthIcon />} sx={{ color: 'white' }}>
+                            <Button variant="outlined" startIcon={<CalendarMonthIcon />} onClick={handleCalendarOpen} sx={{ color: 'white', borderColor: '#777', '&:hover': {borderColor: '#aaa'}}}>
                                 {formattedDate}
                             </Button>
                             <IconButton onClick={nextDay} sx={{ color: 'white' }}><ChevronRightIcon /></IconButton>
@@ -310,7 +380,7 @@ export default function Dashboard() {
                         <Paper sx={{ p: 2, backgroundColor: '#3e3e3e', color: 'white', minHeight: '300px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', borderBottom: '2px solid #555', pb: 0.5, mb: 1 }}>
                                 <Typography variant="h6" sx={{ mb: 0 }}>Tasks</Typography>
-                                <IconButton onClick={() => setOpenTaskModal(true)} sx={{ color: "white", ml: "auto", p: 0.5 }}>
+                                <IconButton onClick={() => { closeTaskModal(); setOpenTaskModal(true); }} sx={{ color: "white", ml: "auto", p: 0.5 }}>
                                     <AddIcon />
                                 </IconButton>
                             </Box>
@@ -322,7 +392,7 @@ export default function Dashboard() {
                                             <Box key={task.id || index}>
                                                 <Box sx={{
                                                     display: 'flex', py: 0.5, px: 1, alignItems: 'center',
-                                                    '&:hover': { backgroundColor: '#4a4a4a', cursor: 'pointer', '& .delete-btn': { opacity: 1, pointerEvents: 'auto' } },
+                                                    '&:hover': { backgroundColor: '#4a4a4a', cursor: 'pointer', '& .action-btn': { opacity: 1, pointerEvents: 'auto' } },
                                                     borderRadius: 1
                                                 }}>
                                                     <Typography sx={{ width: '105px', color: '#90caf9', fontWeight: 'bold', flexShrink: 0, fontSize: '0.9rem'}}>
@@ -331,24 +401,24 @@ export default function Dashboard() {
                                                     <Typography sx={{ color: '#e0e0e0', wordBreak: 'break-word', fontSize: '0.9rem'}}>
                                                         {task.description}
                                                     </Typography>
-                                                    <IconButton
-                                                        className="delete-btn"
-                                                        size="small"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            deleteTask(task.id);
-                                                        }}
-                                                        sx={{
-                                                            color: '#f44336',
-                                                            opacity: 0,
-                                                            pointerEvents: 'none',
-                                                            transition: 'opacity 0.2s ease-in-out',
-                                                            p: 0.5,
-                                                            ml: 'auto'
-                                                        }}
-                                                    >
-                                                        <DeleteIcon fontSize="small" />
-                                                    </IconButton>
+                                                    <Box sx={{ display: 'flex', ml: 'auto', gap: 0.5 }}>
+                                                        <IconButton
+                                                            className="action-btn"
+                                                            size="small"
+                                                            onClick={(e) => { e.stopPropagation(); openEditModal(task); }}
+                                                            sx={{ color: '#90caf9', opacity: 0, pointerEvents: 'none', transition: 'opacity 0.2s ease-in-out', p: 0.5 }}
+                                                        >
+                                                            <EditIcon fontSize="small" />
+                                                        </IconButton>
+                                                        <IconButton
+                                                            className="action-btn"
+                                                            size="small"
+                                                            onClick={(e) => { e.stopPropagation(); deleteTask(task.id); }}
+                                                            sx={{ color: '#f44336', opacity: 0, pointerEvents: 'none', transition: 'opacity 0.2s ease-in-out', p: 0.5 }}
+                                                        >
+                                                            <DeleteIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Box>
                                                 </Box>
                                                 <Divider sx={{ bgcolor: '#555' }} />
                                             </Box>
@@ -363,12 +433,12 @@ export default function Dashboard() {
                         <Paper sx={{ p: 2, backgroundColor: '#3e3e3e', color: 'white', flexShrink: 0}}>
                             <Typography variant="h6" gutterBottom sx={{ fontSize: '1.1rem', mb: 1 }}>Notes</Typography>
                             <TextField
-                                fullWidth
-                                multiline
-                                rows={4}
-                                variant="outlined"
-                                placeholder="Whatever..."
-                                sx={{ backgroundColor: '#4a4a4a', borderRadius: 1, input: { color: 'white' } }}
+                                fullWidth multiline variant="outlined" rows={4}
+                                key={`note-${dayData.notes}`}
+                                defaultValue={dayData.notes || ''}
+                                onBlur={(e) => handleUpdateNotes(e.target.value)}
+                                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+                                sx={{ backgroundColor: '#4a4a4a', borderRadius: 1, textarea: { color: 'white' } }}
                             />
                         </Paper>
                     </Box>
@@ -376,6 +446,35 @@ export default function Dashboard() {
                     <Typography>Loading day data...</Typography>
                 )}
             </Box>
+
+            <Popover
+                open={Boolean(anchorEl)}
+                anchorEl={anchorEl}
+                onClose={handleCalendarClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                sx={{ mt: 1 }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            backgroundColor: '#2e2e2e',
+                            color: 'white',
+                            border: '1px solid #555',
+                            borderRadius: 2,
+                            boxShadow: '0px 4px 20px rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }}
+            >
+                <ThemeProvider theme={darkTheme}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DateCalendar
+                            value={dayjs(currentDate)}
+                            onChange={handleDateChange}
+                        />
+                    </LocalizationProvider>
+                </ThemeProvider>
+            </Popover>
 
             <Dialog
                 open={openTaskModal}
@@ -421,8 +520,8 @@ export default function Dashboard() {
                     <Button onClick={() => setOpenTaskModal(false)} sx={{ color: 'gray' }}>
                         Cancel
                     </Button>
-                    <Button variant="contained" onClick={addTask}>
-                        Save
+                    <Button variant="contained" onClick={saveTask}>
+                        {editingTaskId ? "Update" : "Save"}
                     </Button>
                 </DialogActions>
             </Dialog>

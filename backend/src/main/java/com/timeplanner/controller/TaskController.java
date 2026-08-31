@@ -39,40 +39,12 @@ public class TaskController
         }
     }
 
-    @PutMapping("/{taskId}/start")
-    public ResponseEntity<?> editStartTime(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @RequestParam("value") LocalTime start)
+    @PutMapping("/{taskId}")
+    public ResponseEntity<?> editTask(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @Valid @RequestBody NewTaskDTO dto)
     {
         try
         {
-            Task task=taskService.editStartTime(userId,dayId,taskId,start);
-            return new ResponseEntity<>(task,HttpStatus.OK);
-        }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
-    }
-
-    @PutMapping("/{taskId}/end")
-    public ResponseEntity<?> editEndTime(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @RequestParam("value") LocalTime end)
-    {
-        try
-        {
-            Task task=taskService.editEndTime(userId,dayId,taskId,end);
-            return new ResponseEntity<>(task,HttpStatus.OK);
-        }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
-    }
-
-    @PutMapping("/{taskId}/description")
-    public ResponseEntity<?> editDescription(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @RequestParam("value") String description)
-    {
-        try
-        {
-            Task task=taskService.editDescription(userId,dayId,taskId,description);
+            Task task=taskService.editTask(userId,dayId,taskId,dto.start(),dto.end(),dto.description());
             return new ResponseEntity<>(task,HttpStatus.OK);
         }
         catch (RuntimeException e)

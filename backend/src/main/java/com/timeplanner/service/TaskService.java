@@ -37,25 +37,12 @@ public class TaskService implements TaskServiceInterface
         else throw new RuntimeException("Access denied!");
     }
 
-    public Task editStartTime(Long userId, Long dayId, Long taskId, LocalTime start) throws RuntimeException, IllegalArgumentException
+    public Task editTask(Long userId, Long dayId, Long taskId, LocalTime start, LocalTime end, String description) throws RuntimeException, IllegalArgumentException
     {
         Task task=getTask(userId,dayId,taskId);
-        if (start.isAfter(task.getEndTime())) throw new IllegalArgumentException("StartTime cannot be after EndTime!");
+        if (start.isAfter(end)) throw new IllegalArgumentException("StartTime cannot be after EndTime!");
         task.setStartTime(start);
-        return taskRepo.editTask(task);
-    }
-
-    public Task editEndTime(Long userId, Long dayId, Long taskId, LocalTime end) throws RuntimeException, IllegalArgumentException
-    {
-        Task task=getTask(userId,dayId,taskId);
-        if (end.isBefore(task.getStartTime())) throw new IllegalArgumentException("EndTime cannot be before StartTime!");
         task.setEndTime(end);
-        return taskRepo.editTask(task);
-    }
-
-    public Task editDescription(Long userId, Long dayId, Long taskId, String description) throws RuntimeException
-    {
-        Task task=getTask(userId,dayId,taskId);
         task.setDescription(description);
         return taskRepo.editTask(task);
     }
