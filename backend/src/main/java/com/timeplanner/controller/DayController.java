@@ -1,9 +1,11 @@
 package com.timeplanner.controller;
 
+import com.timeplanner.dto.NotesDTO;
 import com.timeplanner.model.Day;
 import com.timeplanner.model.DayMark;
 import com.timeplanner.service.DayServiceInterface;
 import jakarta.persistence.NoResultException;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -133,6 +135,20 @@ public class DayController
         try
         {
             Day day=dayService.editSteps(userId, dayId, steps);
+            return new ResponseEntity<>(day, HttpStatus.OK);
+        }
+        catch (RuntimeException e)
+        {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PutMapping("/{dayId}/notes")
+    public ResponseEntity<?> editNotes(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody NotesDTO dto)
+    {
+        try
+        {
+            Day day=dayService.editNotes(userId, dayId, dto.notes());
             return new ResponseEntity<>(day, HttpStatus.OK);
         }
         catch (RuntimeException e)

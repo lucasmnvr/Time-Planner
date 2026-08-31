@@ -1,4 +1,9 @@
 package com.timeplanner.dto;
 
-public class NotesDTO {
-}
+import jakarta.validation.constraints.Size;
+
+public record NotesDTO (
+        @Size(max=500)
+        String notes
+)
+{ }

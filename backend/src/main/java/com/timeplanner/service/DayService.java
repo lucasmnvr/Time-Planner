@@ -86,6 +86,13 @@ public class DayService implements DayServiceInterface
         return dayRepo.editDay(day);
     }
 
+    public Day editNotes(Long userId, Long dayId, String notes) throws RuntimeException
+    {
+        Day day=getDayById(userId,dayId);
+        day.setNotes(notes);
+        return dayRepo.editDay(day);
+    }
+
     public void deleteDay(Long userId, Long dayId) throws RuntimeException
     {
         Day day=dayRepo.getDayById(dayId);

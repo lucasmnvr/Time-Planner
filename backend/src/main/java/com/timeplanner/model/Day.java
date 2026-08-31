@@ -33,6 +33,8 @@ public class Day extends Entity<Long>
     private int fats;
     @Column(name="steps")
     private int steps;
+    @Column(name="notes", length = 500)
+    private String notes;
     @OneToMany(mappedBy = "day")
     private List<Task> tasks=new ArrayList<>();
     @OneToMany(mappedBy = "day")
@@ -49,6 +51,7 @@ public class Day extends Entity<Long>
         this.carbs=-1;
         this.fats=-1;
         this.steps=-1;
+        this.notes="";
     }
     public Day(Long id, User user, LocalDate date)
     {
@@ -62,8 +65,9 @@ public class Day extends Entity<Long>
         this.carbs=-1;
         this.fats=-1;
         this.steps=-1;
+        this.notes="";
     }
-    public Day(Long id, User user, LocalDate date, DayMark mark, float weight, int calories, int protein, int carbs, int fats, int steps)
+    public Day(Long id, User user, LocalDate date, DayMark mark, float weight, int calories, int protein, int carbs, int fats, int steps, String notes)
     {
         super(id);
         this.user=user;
@@ -75,8 +79,9 @@ public class Day extends Entity<Long>
         this.carbs=carbs;
         this.fats=fats;
         this.steps=steps;
+        this.notes=notes;
     }
-    public Day(User user, LocalDate date, DayMark mark, float weight, int calories, int protein, int carbs, int fats, int steps)
+    public Day(User user, LocalDate date, DayMark mark, float weight, int calories, int protein, int carbs, int fats, int steps, String notes)
     {
         this.user=user;
         this.date=date;
@@ -87,6 +92,7 @@ public class Day extends Entity<Long>
         this.carbs=carbs;
         this.fats=fats;
         this.steps=steps;
+        this.notes=notes;
     }
     public User getUser()
     {
@@ -124,6 +130,7 @@ public class Day extends Entity<Long>
     {
         return this.steps;
     }
+    public String getNotes() { return this.notes; }
     public void setUser(User user)
     {
         this.user=user;
@@ -160,4 +167,5 @@ public class Day extends Entity<Long>
     {
         this.steps=steps;
     }
+    public void setNotes(String notes) { this.notes=notes; }
 }
