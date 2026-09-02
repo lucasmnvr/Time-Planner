@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Register from "./pages/Register.tsx";
+import Recipes from "./pages/Recipes.tsx";
 
 export default function App() {
     const customGreyTheme = createTheme({
@@ -39,6 +40,7 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/recipes" element={<Recipes />} />
                 </Routes>
             </BrowserRouter>
         </ThemeProvider>

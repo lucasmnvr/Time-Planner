@@ -1,5 +1,5 @@
 import {
-    Box, Button, Divider, Avatar, Typography, IconButton, Paper, TextField, Dialog, DialogTitle, DialogContent,
+    Box, Button, Divider, Typography, IconButton, Paper, TextField, Dialog, DialogTitle, DialogContent,
     DialogActions
 } from "@mui/material";
 import axios from "axios";
@@ -8,10 +8,6 @@ import {useEffect, useState} from "react";
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import ViewDayIcon from '@mui/icons-material/ViewDay';
-import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
-import PeopleIcon from '@mui/icons-material/People';
-import ChatIcon from '@mui/icons-material/Chat';
 import AddIcon from '@mui/icons-material/Add';
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import CheckIcon from '@mui/icons-material/Check';
@@ -24,6 +20,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import dayjs from 'dayjs';
+import LeftPanel from "./LeftPanel.tsx";
 
 const darkTheme = createTheme({
     palette: {
@@ -229,33 +226,7 @@ export default function Dashboard() {
 
     return (
         <Box sx={{display: 'flex', height: '100vh'}}>
-            <Box sx={{width: '250px', backgroundColor: '#333', border: '1px straight blue', color: 'white', p: 2, display: 'flex', flexDirection: 'column'}}>
-                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-                    <Avatar sx={{marginRight: 2, bgcolor: '#006fa5'}}>{currentUser.username[0].toUpperCase()}</Avatar>
-                    <Typography sx={{font:"bold"}}>{currentUser.username}</Typography>
-                </Box>
-                <Divider sx={{bgcolor: "gray", mt: 2, mb: 2}}/>
-                <Button variant="contained" fullWidth startIcon={<ViewDayIcon />} sx={{ mt: 1, justifyContent: 'flex-start' }}>
-                    Day Overview
-                </Button>
-                <Button variant="text" disabled fullWidth startIcon={<RestaurantMenuIcon />} sx={{ mt: 1, justifyContent: 'flex-start', color: 'gray' }}>
-                    Recipes
-                </Button>
-                <Button variant="text" disabled fullWidth startIcon={<PeopleIcon />} sx={{ mt: 1, justifyContent: 'flex-start', color: 'gray' }}>
-                    Friends
-                </Button>
-                <Button variant="text" disabled fullWidth startIcon={<ChatIcon />} sx={{ mt: 1, justifyContent: 'flex-start', color: 'gray' }}>
-                    Conversations
-                </Button>
-                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', mt: 'auto'}}>
-                    <Button variant='contained' sx={{mr: 2}} disabled>
-                        Themes
-                    </Button>
-                    <Button variant='contained' disabled>
-                        Settings
-                    </Button>
-                </Box>
-            </Box>
+            <LeftPanel></LeftPanel>
             <Box sx={{ flexGrow: 1, p: 4, backgroundColor: '#2e2e2e', color: 'white', overflowY: 'auto' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #555', pb: 2, mb: 2, flexShrink: 0 }}>
                     <Typography variant="h6" color="secondary">
