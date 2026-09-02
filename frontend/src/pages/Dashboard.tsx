@@ -230,7 +230,7 @@ export default function Dashboard() {
             <Box sx={{ flexGrow: 1, p: 4, backgroundColor: '#2e2e2e', color: 'white', overflowY: 'auto' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #555', pb: 2, mb: 2, flexShrink: 0 }}>
                     <Typography variant="h6" color="secondary">
-                        Dashboard &gt; <span style={{ color: 'white', fontWeight: 'bold' }}>Day Overview</span>
+                        <span style={{ color: 'white', fontWeight: 'bold' }}>Day Overview</span>
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box>
