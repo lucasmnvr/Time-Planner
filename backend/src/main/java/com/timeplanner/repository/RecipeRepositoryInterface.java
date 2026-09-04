@@ -12,4 +12,5 @@ public interface RecipeRepositoryInterface
     void deleteRecipe(Recipe recipe);
     Recipe getRecipeById(Long id);
     List<Recipe> getRecipesOfUser(User user);
+    List<Recipe> getQuickRecipesOfUser(User user);
 }

@@ -40,7 +40,14 @@ public class RecipeRepository implements RecipeRepositoryInterface
 
     public List<Recipe> getRecipesOfUser(User user)
     {
-        TypedQuery<Recipe> q=em.createQuery("from Recipe r where r.user=:u",Recipe.class);
+        TypedQuery<Recipe> q=em.createQuery("from Recipe r where r.user=:u and r.isRecipe=true",Recipe.class);
+        q.setParameter("u",user);
+        return q.getResultList();
+    }
+
+    public List<Recipe> getQuickRecipesOfUser(User user)
+    {
+        TypedQuery<Recipe> q=em.createQuery("from Recipe r where r.user=:u and r.isRecipe=false",Recipe.class);
         q.setParameter("u",user);
         return q.getResultList();
     }

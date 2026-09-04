@@ -7,5 +7,6 @@ public record NewRecipeDTO(
         int calories,
         int protein,
         int carbs,
-        int fats
+        int fats,
+        boolean is_recipe
 ) { }

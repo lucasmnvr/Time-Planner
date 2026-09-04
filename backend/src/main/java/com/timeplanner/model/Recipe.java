@@ -11,7 +11,7 @@ import java.util.List;
 public class Recipe extends Entity<Long>
 {
     @ManyToOne
-    @JoinColumn(name="userId",nullable = false)
+    @JoinColumn(name="user_id",nullable = false)
     private User user;
     @Column(name="title",nullable = false)
     private String title;
@@ -27,10 +27,12 @@ public class Recipe extends Entity<Long>
     private int carbs;
     @Column(name="fats",nullable = false)
     private int fats;
+    @Column(name="is_recipe",nullable = false)
+    private boolean isRecipe;
     @OneToMany(mappedBy = "recipe")
     private List<Meal> meals=new ArrayList<>();
     public Recipe(){}
-    public Recipe(User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats)
+    public Recipe(User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats, boolean isRecipe)
     {
         this.user=user;
         this.title=title;
@@ -40,8 +42,9 @@ public class Recipe extends Entity<Long>
         this.protein=protein;
         this.carbs=carbs;
         this.fats=fats;
+        this.isRecipe=isRecipe;
     }
-    public Recipe(Long id, User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats)
+    public Recipe(Long id, User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats, boolean isRecipe)
     {
         super(id);
         this.user=user;
@@ -52,6 +55,7 @@ public class Recipe extends Entity<Long>
         this.protein=protein;
         this.carbs=carbs;
         this.fats=fats;
+        this.isRecipe=isRecipe;
     }
     public User getUser()
     {
@@ -85,6 +89,7 @@ public class Recipe extends Entity<Long>
     {
         return this.fats;
     }
+    public boolean getIsRecipe() { return this.isRecipe; }
     public void setUser(User user)
     {
         this.user=user;
@@ -117,4 +122,5 @@ public class Recipe extends Entity<Long>
     {
         this.fats=fats;
     }
+    public void setIsRecipe(boolean isRecipe) { this.isRecipe=isRecipe; }
 }

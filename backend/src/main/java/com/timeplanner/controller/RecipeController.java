@@ -1,6 +1,7 @@
 package com.timeplanner.controller;
 
 import com.timeplanner.dto.NewRecipeDTO;
+import com.timeplanner.dto.RecipeEditDTO;
 import com.timeplanner.model.Recipe;
 import com.timeplanner.service.RecipeServiceInterface;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users/{userId}/recipes")
+@CrossOrigin(origins = "http://localhost:5173")
 public class RecipeController
 {
     private final RecipeServiceInterface recipeService;
@@ -28,7 +30,7 @@ public class RecipeController
     {
         try
         {
-            Recipe recipe = recipeService.addRecipe(userId, dto.title(), dto.ingredients(), dto.preparation(), dto.calories(), dto.protein(), dto.carbs(), dto.fats());
+            Recipe recipe = recipeService.addRecipe(userId, dto.title(), dto.ingredients(), dto.preparation(), dto.calories(), dto.protein(), dto.carbs(), dto.fats(), dto.is_recipe());
             return new ResponseEntity<>(recipe, HttpStatus.CREATED);
         }
         catch (RuntimeException e)
@@ -38,11 +40,11 @@ public class RecipeController
     }
 
     @PutMapping("/{recipeId}/title")
-    public ResponseEntity<?> editTitle(@PathVariable Long userId, @PathVariable Long recipeId, @RequestParam("value") String title)
+    public ResponseEntity<?> editTitle(@PathVariable Long userId, @PathVariable Long recipeId, @RequestBody RecipeEditDTO dto)
     {
         try
         {
-            Recipe recipe = recipeService.editTitle(userId, recipeId, title);
+            Recipe recipe = recipeService.editTitle(userId, recipeId, dto.value());
             return new ResponseEntity<>(recipe, HttpStatus.OK);
         }
         catch (RuntimeException e)
@@ -52,11 +54,11 @@ public class RecipeController
     }
 
     @PutMapping("/{recipeId}/ingredients")
-    public ResponseEntity<?> editIngredients(@PathVariable Long userId, @PathVariable Long recipeId, @RequestParam("value") String ingredients)
+    public ResponseEntity<?> editIngredients(@PathVariable Long userId, @PathVariable Long recipeId, @RequestBody RecipeEditDTO dto)
     {
         try
         {
-            Recipe recipe = recipeService.editIngredients(userId, recipeId, ingredients);
+            Recipe recipe = recipeService.editIngredients(userId, recipeId, dto.value());
             return new ResponseEntity<>(recipe, HttpStatus.OK);
         }
         catch (RuntimeException e)
@@ -66,11 +68,11 @@ public class RecipeController
     }
 
     @PutMapping("/{recipeId}/preparation")
-    public ResponseEntity<?> editPreparation(@PathVariable Long userId, @PathVariable Long recipeId, @RequestParam("value") String preparation)
+    public ResponseEntity<?> editPreparation(@PathVariable Long userId, @PathVariable Long recipeId, @RequestBody RecipeEditDTO dto)
     {
         try
         {
-            Recipe recipe = recipeService.editPreparation(userId, recipeId, preparation);
+            Recipe recipe = recipeService.editPreparation(userId, recipeId, dto.value());
             return new ResponseEntity<>(recipe, HttpStatus.OK);
         }
         catch (RuntimeException e)
@@ -155,6 +157,20 @@ public class RecipeController
         try
         {
             List<Recipe> recipes = recipeService.getRecipesOfUser(userId);
+            return new ResponseEntity<>(recipes, HttpStatus.OK);
+        }
+        catch (RuntimeException e)
+        {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/quick")
+    public ResponseEntity<?> getQuickRecipesOfUser(@PathVariable Long userId)
+    {
+        try
+        {
+            List<Recipe> recipes = recipeService.getQuickRecipesOfUser(userId);
             return new ResponseEntity<>(recipes, HttpStatus.OK);
         }
         catch (RuntimeException e)

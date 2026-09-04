@@ -12,11 +12,11 @@ import java.time.LocalTime;
 public class Task extends Entity<Long>
 {
     @ManyToOne
-    @JoinColumn(name="dayId",nullable = false)
+    @JoinColumn(name="day_id",nullable = false)
     private Day day;
-    @Column(name="startTime",nullable = false)
+    @Column(name="start_time",nullable = false)
     private LocalTime startTime;
-    @Column(name="endTime",nullable = false)
+    @Column(name="end_time",nullable = false)
     private LocalTime endTime;
     @Column(name="description",nullable = false)
     private String description;
