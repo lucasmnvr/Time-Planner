@@ -1,5 +1,6 @@
 package com.timeplanner.controller;
 
+import com.timeplanner.dto.MacrosDTO;
 import com.timeplanner.dto.NotesDTO;
 import com.timeplanner.model.Day;
 import com.timeplanner.model.DayMark;
@@ -149,6 +150,20 @@ public class DayController
         try
         {
             Day day=dayService.editNotes(userId, dayId, dto.notes());
+            return new ResponseEntity<>(day, HttpStatus.OK);
+        }
+        catch (RuntimeException e)
+        {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PutMapping("/{dayId}/macros")
+    public ResponseEntity<?> editMacros(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody MacrosDTO dto)
+    {
+        try
+        {
+            Day day=dayService.editMacros(userId,dayId,dto.calories(),dto.protein(),dto.carbs(),dto.fats());
             return new ResponseEntity<>(day, HttpStatus.OK);
         }
         catch (RuntimeException e)

@@ -30,7 +30,7 @@ public class RecipeController
     {
         try
         {
-            Recipe recipe = recipeService.addRecipe(userId, dto.title(), dto.ingredients(), dto.preparation(), dto.calories(), dto.protein(), dto.carbs(), dto.fats());
+            Recipe recipe = recipeService.addRecipe(userId, dto.title(), dto.ingredients(), dto.preparation(), dto.calories(), dto.protein(), dto.carbs(), dto.fats(), dto.is_recipe());
             return new ResponseEntity<>(recipe, HttpStatus.CREATED);
         }
         catch (RuntimeException e)
@@ -157,6 +157,20 @@ public class RecipeController
         try
         {
             List<Recipe> recipes = recipeService.getRecipesOfUser(userId);
+            return new ResponseEntity<>(recipes, HttpStatus.OK);
+        }
+        catch (RuntimeException e)
+        {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/quick")
+    public ResponseEntity<?> getQuickRecipesOfUser(@PathVariable Long userId)
+    {
+        try
+        {
+            List<Recipe> recipes = recipeService.getQuickRecipesOfUser(userId);
             return new ResponseEntity<>(recipes, HttpStatus.OK);
         }
         catch (RuntimeException e)

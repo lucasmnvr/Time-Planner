@@ -59,7 +59,8 @@ export default function Recipes() {
                 calories: recipeCalories,
                 protein: recipeProtein,
                 carbs: recipeCarbs,
-                fats: recipeFats
+                fats: recipeFats,
+                is_recipe: true
             }
             const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes`, payload);
             setRecipes([...recipes, response.data]);
@@ -124,7 +125,7 @@ export default function Recipes() {
     return (
         <Box sx={{display: 'flex', height: '100vh'}}>
             <LeftPanel></LeftPanel>
-            <Box sx={{flexGrow: 1, p: 4, backgroundColor: '#2e2e2e', color: 'white', overflowY: 'auto'}}>
+            <Box sx={{flexGrow: 1, p: 3, backgroundColor: '#2e2e2e', color: 'white', overflowY: 'auto'}}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #555', pb: 2, mb: 2, flexShrink: 0 }}>
                     <Typography variant="h6" color="secondary">
                         <span style={{ color: 'white', fontWeight: 'bold' }}>Recipes</span>
@@ -135,7 +136,7 @@ export default function Recipes() {
                 </Box>
                 <Box sx={{ flexGrow: 1, overflowY: 'auto', pr: 1 }}>
                     {recipes && recipes.length > 0 ? (
-                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 3, ml: 2 }}>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 400px))', gap: 3, ml: 2 }}>
                             {recipes.map((recipe, index) => (
                                 <Card
                                     key={recipe.id || index}

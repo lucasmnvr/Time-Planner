@@ -93,6 +93,16 @@ public class DayService implements DayServiceInterface
         return dayRepo.editDay(day);
     }
 
+    public Day editMacros(Long userId, Long dayId, int calories, int protein, int carbs, int fats) throws RuntimeException
+    {
+        Day day=getDayById(userId,dayId);
+        day.setCalories(calories);
+        day.setProtein(protein);
+        day.setCarbs(carbs);
+        day.setFats(fats);
+        return dayRepo.editDay(day);
+    }
+
     public void deleteDay(Long userId, Long dayId) throws RuntimeException
     {
         Day day=dayRepo.getDayById(dayId);

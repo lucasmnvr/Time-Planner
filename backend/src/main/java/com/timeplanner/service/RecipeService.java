@@ -22,11 +22,11 @@ public class RecipeService implements RecipeServiceInterface
         this.userRepo=userRepo;
     }
 
-    public Recipe addRecipe(Long userId, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats)
+    public Recipe addRecipe(Long userId, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats, boolean is_recipe)
     {
         User user=userRepo.getUserById(userId);
         if (user==null) throw new RuntimeException("User not found!");
-        Recipe recipe=new Recipe(user,title,ingredients,preparation,calories,protein,carbs,fats);
+        Recipe recipe=new Recipe(user,title,ingredients,preparation,calories,protein,carbs,fats,is_recipe);
         return recipeRepo.addRecipe(recipe);
     }
 
@@ -90,6 +90,13 @@ public class RecipeService implements RecipeServiceInterface
         User user=userRepo.getUserById(userId);
         if (user==null) throw new RuntimeException("User not found!");
         else return recipeRepo.getRecipesOfUser(user);
+    }
+
+    public List<Recipe> getQuickRecipesOfUser(Long userId)
+    {
+        User user=userRepo.getUserById(userId);
+        if (user==null) throw new RuntimeException("User not found!");
+        else return recipeRepo.getQuickRecipesOfUser(user);
     }
 
     public Recipe getRecipe(Long userId, Long recipeId)

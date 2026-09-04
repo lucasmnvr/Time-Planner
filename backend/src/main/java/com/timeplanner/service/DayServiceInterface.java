@@ -19,6 +19,7 @@ public interface DayServiceInterface
     Day editFats(Long userId, Long dayId, int fats) throws RuntimeException;
     Day editSteps(Long userId, Long dayId, int steps) throws RuntimeException;
     Day editNotes(Long userId, Long dayId, String notes) throws RuntimeException;
+    Day editMacros(Long userId, Long dayId, int calories, int protein, int carbs, int fats) throws RuntimeException;
     void deleteDay(Long userId, Long dayId) throws RuntimeException;
     List<Day> getDaysOfUser(Long id) throws RuntimeException;
     Day getDay(Long userId, LocalDate date) throws RuntimeException, NoResultException;
