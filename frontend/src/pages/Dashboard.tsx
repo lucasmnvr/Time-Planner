@@ -569,7 +569,7 @@ export default function Dashboard() {
                                     ))
                                 ) : (
                                     <Typography sx={{ color: 'gray', fontStyle: 'italic', mt: 2, textAlign: 'center' }}>
-                                        No meals logged for today!
+                                        No meals saved for today!
                                     </Typography>
                                 )}
                             </Box>
@@ -686,8 +686,8 @@ export default function Dashboard() {
                     variant="fullWidth"
                     sx={{ borderBottom: '1px solid #555', '& .MuiTab-root': { color: 'gray' }, '& .Mui-selected': { color: '#90caf9 !important' }, '& .MuiTabs-indicator': { backgroundColor: '#90caf9' } }}
                 >
-                    <Tab label="Gallery" />
-                    <Tab label="History" />
+                    <Tab label="Recipes" />
+                    <Tab label="Quick Recipes" />
                     <Tab label="New Quick" />
                 </Tabs>
 
@@ -713,7 +713,7 @@ export default function Dashboard() {
 
                             <TextField
                                 label="Servings" type="number" fullWidth
-                                value={mealServings} onChange={(e) => setMealServings(Number(e.target.value) || 1)}
+                                value={mealServings} onChange={(e) => setMealServings(parseFloat(e.target.value))}
                                 sx={{ input: { color: 'white' }, label: { color: 'gray' }, fieldset: { borderColor: '#777' } }}
                             />
                         </>
