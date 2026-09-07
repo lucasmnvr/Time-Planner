@@ -10,6 +10,7 @@ public interface UserRepositoryInterface
     User editUser(User user);
     void deleteUser(User user);
     User getUserByUsername(String username);
+    User getUserByEmail(String email);
     User getUserById(Long id);
     List<User> getUsers();
     boolean isUsernameAvailable(String username, Long id);

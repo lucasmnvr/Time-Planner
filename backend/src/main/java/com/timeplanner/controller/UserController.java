@@ -24,34 +24,6 @@ public class UserController
         this.userService=userService;
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterDTO dto)
-    {
-        try
-        {
-            User newUser=userService.createUserAccount(dto.username(),dto.email(),dto.password());
-            return new ResponseEntity<>(newUser, HttpStatus.CREATED);
-        }
-        catch (IllegalArgumentException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginDTO dto)
-    {
-        try
-        {
-            User user=userService.login(dto.username(),dto.password());
-            return new ResponseEntity<>(user,HttpStatus.OK);
-        }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<?> editUser(@Valid @RequestBody UserEditDTO dto, @PathVariable Long id)
     {
