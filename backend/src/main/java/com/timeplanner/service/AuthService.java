@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 
 @Service
@@ -35,6 +36,7 @@ public class AuthService
         }
         String hashed=passwordEncoder.encode(password);
         User user=new User(username,email,hashed);
+        user.setRole("USER");
         String otpCode=generateOTP();
         user.setOtpCode(otpCode);
         user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
@@ -56,27 +58,33 @@ public class AuthService
         userRepository.editUser(user);
     }
 
-    @Transactional
+    @Transactional(dontRollbackOn = UnverifiedAccountException.class)
     public void initiateLogin(String email, String password)
     {
         User user=userRepository.getUserByEmail(email);
-        if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
+        if (user == null || !passwordEncoder.matches(password, user.getPassword()))
+        {
             throw new RuntimeException("Invalid email or password.");
-        }
-        if (!user.getIsVerified()) {
-            throw new RuntimeException("Account not verified. Please verify your email first.");
         }
         String otpCode = generateOTP();
         user.setOtpCode(otpCode);
         user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
         userRepository.editUser(user);
         emailService.sendOtpEmail(user.getEmail(), otpCode);
+        if (!user.getIsVerified())
+        {
+            throw new UnverifiedAccountException("UNVERIFIED_ACCOUNT");
+        }
     }
 
     @Transactional
     public Map<String, String> finalizeLogin(String email, String otpCode, boolean rememberMe)
     {
         User user=userRepository.getUserByEmail(email);
+        if (user != null && !user.getIsVerified())
+        {
+            throw new RuntimeException("Account not verified. Please verify your account first.");
+        }
         if (user==null || user.getOtpCode()==null || !user.getOtpCode().equals(otpCode))
         {
             throw new RuntimeException("Invalid OTP Code");
@@ -91,6 +99,8 @@ public class AuthService
         Map<String, String> tokens = new HashMap<>();
         String accessToken = jwtService.generateToken(user);
         tokens.put("accessToken", accessToken);
+        tokens.put("userId", String.valueOf(user.getId()));
+        tokens.put("username", user.getUsername());
         if (rememberMe) {
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
             tokens.put("refreshToken", refreshToken.getToken());
@@ -98,9 +108,55 @@ public class AuthService
         return tokens;
     }
 
-    private String generateOTP() {
+    @Transactional
+    public void resendCode(String email)
+    {
+        User user=userRepository.getUserByEmail(email);
+        if (user == null) throw new RuntimeException("User not found");
+        String otpCode = generateOTP();
+        user.setOtpCode(otpCode);
+        user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
+        userRepository.editUser(user);
+        emailService.sendOtpEmail(user.getEmail(), otpCode);
+    }
+
+    public Map<String, Object> refreshAccessToken(String refreshTokenRaw)
+    {
+        Optional<RefreshToken> tk=refreshTokenService.findByToken(refreshTokenRaw);
+        if (tk.isPresent()) {
+            RefreshToken token = tk.get();
+            refreshTokenService.verifyExpiration(token);
+            User user = token.getUser();
+            String accessToken = jwtService.generateToken(user);
+            return Map.of(
+                    "accessToken", accessToken,
+                    "userId", user.getId(),
+                    "username", user.getUsername()
+            );
+        }
+        else
+        {
+            throw new RuntimeException("Refresh Token not found");
+        }
+    }
+
+    @Transactional
+    public void logoutUser(String refreshTokenRaw) {
+        Optional<RefreshToken> tokenOpt = refreshTokenService.findByToken(refreshTokenRaw);
+        if (tokenOpt.isPresent())
+        {
+            refreshTokenService.deleteToken(tokenOpt.get());
+        }
+    }
+
+    private String generateOTP()
+    {
         Random random = new Random();
         int otp = 100000 + random.nextInt(900000);
         return String.valueOf(otp);
     }
+}
+
+class UnverifiedAccountException extends RuntimeException {
+    public UnverifiedAccountException(String message) { super(message); }
 }

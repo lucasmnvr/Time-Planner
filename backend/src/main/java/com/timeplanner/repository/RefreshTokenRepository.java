@@ -36,7 +36,7 @@ public class RefreshTokenRepository implements RefreshTokenRepositoryInterface
     {
         try
         {
-            RefreshToken result=entityManager.createQuery("select r from RefreshToken where r.token=:t", RefreshToken.class)
+            RefreshToken result=entityManager.createQuery("select r from RefreshToken r where r.token=:t", RefreshToken.class)
                     .setParameter("t", token)
                     .getSingleResult();
             return Optional.of(result);

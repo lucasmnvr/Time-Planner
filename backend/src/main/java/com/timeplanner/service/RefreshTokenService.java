@@ -50,4 +50,9 @@ public class RefreshTokenService
         User user = userRepository.getUserById(userId);
         if (user != null) refreshTokenRepository.deleteByUser(user);
     }
+
+    public void deleteToken(RefreshToken token)
+    {
+        refreshTokenRepository.delete(token);
+    }
 }

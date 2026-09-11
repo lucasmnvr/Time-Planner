@@ -8,6 +8,7 @@ import com.timeplanner.service.DayServiceInterface;
 import jakarta.persistence.NoResultException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +18,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users/{userId}/days")
-@CrossOrigin(origins = "http://localhost:5173")
 public class DayController
 {
     private final DayServiceInterface dayService;
@@ -201,20 +201,9 @@ public class DayController
     }
 
     @GetMapping(params="date")
-    public ResponseEntity<?> getDay(@PathVariable Long userId, @RequestParam LocalDate date)
+    public ResponseEntity<?> getDay(@PathVariable Long userId, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date)
     {
-        try
-        {
-            Day day=dayService.getDay(userId, date);
-            return new ResponseEntity<>(day,HttpStatus.OK);
-        }
-        catch (NoResultException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.NOT_FOUND);
-        }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        Day day=dayService.getDay(userId, date);
+        return new ResponseEntity<>(day,HttpStatus.OK);
     }
 }

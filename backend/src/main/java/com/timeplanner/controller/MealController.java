@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users/{userId}/days/{dayId}/meals")
-@CrossOrigin(origins = "http://localhost:5173")
 public class MealController
 {
     private final MealServiceInterface mealService;
