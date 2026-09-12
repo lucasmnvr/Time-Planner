@@ -18,29 +18,6 @@ public class UserService implements UserServiceInterface
         this.userRepo=userRepo;
     }
 
-    public User createUserAccount(String username, String email, String password) throws IllegalArgumentException
-    {
-        String hashed= BCrypt.hashpw(password,BCrypt.gensalt(12));
-        User user=new User(username,email,hashed);
-        User aux=userRepo.addUser(user);
-        if (aux.getId()!=null) return aux;
-        else throw new IllegalArgumentException("Username or email already used!");
-    }
-
-    public User login(String username, String password) throws RuntimeException
-    {
-        try
-        {
-            User user=userRepo.getUserByUsername(username);
-            if (BCrypt.checkpw(password,user.getPassword())) return user;
-            else throw new RuntimeException("Invalid credentials!");
-        }
-        catch (NoResultException e)
-        {
-            throw new RuntimeException("Invalid credentials!");
-        }
-    }
-
     public User editUserAccount(Long id, String username, String email, String password) throws RuntimeException, IllegalArgumentException
     {
         User user=userRepo.getUserById(id);

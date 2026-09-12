@@ -1,10 +1,7 @@
 package com.timeplanner.repository;
 
 import com.timeplanner.model.User;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.Query;
-import jakarta.persistence.TypedQuery;
+import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Repository;
 
@@ -44,6 +41,19 @@ public class UserRepository implements UserRepositoryInterface
         TypedQuery<User> q=em.createQuery("from User s where s.username=:u",User.class);
         q.setParameter("u",username);
         return q.getSingleResult();
+    }
+
+    public User getUserByEmail(String email) {
+        try
+        {
+            TypedQuery<User> q = em.createQuery("from User u where u.email = :e", User.class);
+            q.setParameter("e", email);
+            return q.getSingleResult();
+        }
+        catch (NoResultException e)
+        {
+            return null;
+        }
     }
 
     public User getUserById(Long id)

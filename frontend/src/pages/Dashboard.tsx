@@ -3,6 +3,7 @@ import {
     DialogActions, Tabs, Tab, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
 import axios from "axios";
+import api from "../api/axios";
 import {useEffect, useState} from "react";
 
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -39,8 +40,7 @@ export default function Dashboard() {
     const [dayData, setDayData] = useState<any>(null);
     const [currentDate, setCurrentDate]=useState(new Date());
     const [isEditingMark, setIsEditingMark] = useState(false);
-    const userString = localStorage.getItem('currentUser');
-    const currentUser = userString ? JSON.parse(userString) : null;
+    const currentUserId = localStorage.getItem('currentUserId');
     const [anchorEl, setAnchorEl]=useState<HTMLButtonElement | null>(null);
 
     const [tasks, setTasks] = useState<any[]>([]);
@@ -80,21 +80,21 @@ export default function Dashboard() {
 
     useEffect(() => {
         async function fetchDay() {
-            if (!currentUser) return;
+            if (!currentUserId) return;
             try
             {
                 let currentDay=null;
                 const dateString=currentDate.toISOString().split('T')[0];
                 try
                 {
-                    const response=await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
+                    const response=await api.get(`/users/${currentUserId}/days?date=${dateString}`);
                     currentDay=response.data;
                 }
                 catch (error)
                 {
                     if (axios.isAxiosError(error) && error.response && (error.response.status===404 || error.response.status===400))
                     {
-                        const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days?date=${dateString}`);
+                        const response=await api.post(`/users/${currentUserId}/days?date=${dateString}`);
                         currentDay=response.data;
                     }
                     else
@@ -105,9 +105,9 @@ export default function Dashboard() {
                 if (currentDay)
                 {
                     setDayData(currentDay);
-                    const tasksResponse= await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${currentDay.id}/tasks`);
+                    const tasksResponse= await api.get(`/users/${currentUserId}/days/${currentDay.id}/tasks`);
                     setTasks(tasksResponse.data);
-                    const mealsResponse=await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${currentDay.id}/meals`);
+                    const mealsResponse=await api.get(`/users/${currentUserId}/days/${currentDay.id}/meals`);
                     setMeals(mealsResponse.data);
                 }
             }
@@ -121,13 +121,13 @@ export default function Dashboard() {
 
     useEffect(() => {
         async function fetchRecipeLists() {
-            if (!currentUser) return;
+            if (!currentUserId) return;
             try
             {
-                const recRes = await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes`);
+                const recRes = await api.get(`/users/${currentUserId}/recipes`);
                 setSavedRecipes(recRes.data);
 
-                const quickRes = await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes/quick`);
+                const quickRes = await api.get(`/users/${currentUserId}/recipes/quick`);
                 setQuickRecipes(quickRes.data);
             }
             catch (error)
@@ -151,11 +151,11 @@ export default function Dashboard() {
     }
 
     const handleUpdateStat = async (statName: string, value: string) => {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         const numericValue = parseFloat(value) || 0;
         try
         {
-            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/${statName}?value=${numericValue}`);
+            const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/${statName}?value=${numericValue}`);
             setDayData(response.data);
         }
         catch (error)
@@ -165,10 +165,10 @@ export default function Dashboard() {
     };
 
     const handleUpdateMark = async (markName: string) => {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
-            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/mark?value=${markName}`);
+            const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/mark?value=${markName}`);
             setDayData(response.data);
             setIsEditingMark(false);
         }
@@ -179,12 +179,10 @@ export default function Dashboard() {
     }
 
     const handleUpdateNotes = async (noteMessage: string) => {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
-            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/notes`, {
-                notes: noteMessage
-            });
+            const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/notes`, { notes: noteMessage });
             setDayData(response.data);
             setIsEditingMark(false);
         }
@@ -222,18 +220,18 @@ export default function Dashboard() {
     }
 
     async function saveTask() {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
             const payload={ start: taskStart, end: taskEnd, description: taskDesc };
             if (editingTaskId)
             {
-                const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks/${editingTaskId}`, payload);
+                const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/tasks/${editingTaskId}`, payload);
                 setTasks(tasks.map(t=> t.id===editingTaskId ? response.data : t));
             }
             else
             {
-                const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks`, payload);
+                const response = await api.post(`/users/${currentUserId}/days/${dayData.id}/tasks`, payload);
                 setTasks([...tasks, response.data]);
             }
             closeTaskModal();
@@ -245,10 +243,10 @@ export default function Dashboard() {
     }
 
     async function deleteTask(taskId: number) {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
-            await axios.delete(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/tasks/${taskId}`);
+            await api.delete(`/users/${currentUserId}/days/${dayData.id}/tasks/${taskId}`);
             setTasks(tasks.filter(task=>task.id!==taskId));
         }
         catch (error)
@@ -263,7 +261,7 @@ export default function Dashboard() {
     };
 
     async function addMeal() {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
             let finalRecipeId = selectedRecipeId;
@@ -279,7 +277,7 @@ export default function Dashboard() {
                     fats: newQuickFats,
                     is_recipe: false
                 };
-                const resRecipe = await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes`, recipePayload);
+                const resRecipe = await api.post(`/users/${currentUserId}/recipes`, recipePayload);
                 finalRecipeId = resRecipe.data.id;
                 setQuickRecipes([...quickRecipes, resRecipe.data]);
             }
@@ -287,7 +285,7 @@ export default function Dashboard() {
                 recipeId: finalRecipeId,
                 servings: mealTab === 2 ? 1 : mealServings
             };
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/meals`, mealPayload);
+            const response = await api.post(`/users/${currentUserId}/days/${dayData.id}/meals`, mealPayload);
             setMeals([...meals, response.data]);
             const newMeal = response.data;
 
@@ -302,11 +300,8 @@ export default function Dashboard() {
                 carbs: newCarbs,
                 fats: newFats
             });
-            await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/macros`, {
-                calories: newCalories,
-                protein: newProtein,
-                carbs: newCarbs,
-                fats: newFats
+            await api.put(`/users/${currentUserId}/days/${dayData.id}/macros`, {
+                calories: newCalories, protein: newProtein, carbs: newCarbs, fats: newFats
             });
             setOpenMealModal(false);
             setNewQuickTitle(''); setNewQuickCalories(0); setNewQuickProtein(0); setNewQuickCarbs(0); setNewQuickFats(0);
@@ -319,11 +314,11 @@ export default function Dashboard() {
     }
 
     async function deleteMeal(mealId: number) {
-        if (!dayData || !currentUser) return;
+        if (!dayData || !currentUserId) return;
         try
         {
             const mealToDelete = meals.find(m => m.id === mealId);
-            await axios.delete(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/meals/${mealId}`);
+            await api.delete(`/users/${currentUserId}/days/${dayData.id}/meals/${mealId}`);
             setMeals(meals.filter(m => m.id !== mealId));
             if (mealToDelete) {
                 const newCalories = Math.max(0, Math.max(0, dayData.calories) - (mealToDelete.recipe.calories * mealToDelete.servings));
@@ -337,11 +332,8 @@ export default function Dashboard() {
                     carbs: newCarbs,
                     fats: newFats
                 });
-                await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/days/${dayData.id}/macros`, {
-                    calories: newCalories,
-                    protein: newProtein,
-                    carbs: newCarbs,
-                    fats: newFats
+                await api.put(`/users/${currentUserId}/days/${dayData.id}/macros`, {
+                    calories: newCalories, protein: newProtein, carbs: newCarbs, fats: newFats
                 });
             }
         }

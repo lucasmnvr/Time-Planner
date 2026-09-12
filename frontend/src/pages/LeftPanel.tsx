@@ -11,11 +11,13 @@ import ColorLensIcon from '@mui/icons-material/ColorLens';
 import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import {useState} from "react";
+import {useAuth} from "../context/AuthContext.tsx";
 
 export default function LeftPanel() {
-    const userString = localStorage.getItem('currentUser');
-    const currentUser = userString ? JSON.parse(userString) : null;
     const navigate=useNavigate();
+    const { logout } = useAuth();
+    const storedUsername = localStorage.getItem('currentUsername') || 'User';
+    const initial = storedUsername.charAt(0).toUpperCase();
     const [anchorEl, setAnchorEl]=useState<HTMLButtonElement | null>(null);
 
     const handleMenuOpen= (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -28,7 +30,9 @@ export default function LeftPanel() {
 
     function handleLogOut()
     {
-        localStorage.removeItem('currentUser');
+        localStorage.removeItem('currentUserId');
+        localStorage.removeItem('currentUsername');
+        logout();
         handleMenuClose();
         navigate("/login");
     }
@@ -36,8 +40,8 @@ export default function LeftPanel() {
     return (
         <Box sx={{width: '250px', backgroundColor: '#333', border: '1px straight blue', color: 'white', p: 2, display: 'flex', flexDirection: 'column'}}>
             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-                <Avatar sx={{marginRight: 2, bgcolor: '#006fa5'}}>{currentUser.username[0].toUpperCase()}</Avatar>
-                <Typography sx={{font:"bold"}}>{currentUser.username}</Typography>
+                <Avatar sx={{marginRight: 2, bgcolor: '#006fa5'}}>{initial}</Avatar>
+                <Typography sx={{font:"bold"}}>{storedUsername}</Typography>
                 <IconButton sx={{ml: 'auto', color: 'white'}} onClick={handleMenuOpen}>
                     <MoreVertIcon/>
                 </IconButton>

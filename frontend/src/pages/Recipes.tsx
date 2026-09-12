@@ -11,14 +11,13 @@ import {
     Typography
 } from "@mui/material";
 import {useState, useEffect} from "react";
-import axios from "axios";
+import api from "../api/axios";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function Recipes() {
     const [recipes, setRecipes] = useState<any[]>([]);
-    const userString = localStorage.getItem('currentUser');
-    const currentUser = userString ? JSON.parse(userString) : null;
+    const currentUserId = localStorage.getItem('currentUserId');
 
     const [openRecipeModal, setOpenRecipeModal] = useState(false);
     const [recipeTitle, setRecipeTitle] = useState('');
@@ -34,10 +33,10 @@ export default function Recipes() {
 
     useEffect(()=>{
         async function fetchRecipes() {
-            if (!currentUser) return;
+            if (!currentUserId) return;
             try
             {
-                const response=await axios.get(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes`);
+                const response=await api.get(`/users/${currentUserId}/recipes`);
                 setRecipes(response.data);
             }
             catch (error)
@@ -49,7 +48,7 @@ export default function Recipes() {
     }, []);
 
     async function saveRecipe() {
-        if (!currentUser) return;
+        if (!currentUserId) return;
         try
         {
             const payload = {
@@ -62,7 +61,7 @@ export default function Recipes() {
                 fats: recipeFats,
                 is_recipe: true
             }
-            const response=await axios.post(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes`, payload);
+            const response=await api.post(`/users/${currentUserId}/recipes`, payload);
             setRecipes([...recipes, response.data]);
             setRecipeTitle(''); setRecipeIngredients(''); setRecipePreparation('');
             setRecipeCalories(0); setRecipeProtein(0); setRecipeCarbs(0); setRecipeFats(0);
@@ -76,9 +75,9 @@ export default function Recipes() {
 
     async function deleteRecipe(recipeId: number, e: React.MouseEvent) {
         e.stopPropagation();
-        if (!currentUser) return;
+        if (!currentUserId) return;
         try {
-            await axios.delete(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes/${recipeId}`);
+            await api.delete(`/users/${currentUserId}/recipes/${recipeId}`);
             setRecipes(recipes.filter(r => r.id !== recipeId));
         }
         catch (error)
@@ -93,11 +92,11 @@ export default function Recipes() {
     };
 
     const handleUpdateRecipeNumeric = async (statName: string, value: string) => {
-        if (!selectedRecipe || !currentUser) return;
+        if (!selectedRecipe || !currentUserId) return;
         const numericValue = parseInt(value) || 0;
         try
         {
-            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes/${selectedRecipe.id}/${statName}?value=${numericValue}`);
+            const response = await api.put(`/users/${currentUserId}/recipes/${selectedRecipe.id}/${statName}?value=${numericValue}`);
             setSelectedRecipe(response.data);
             setRecipes(recipes.map(r => r.id === selectedRecipe.id ? response.data : r));
         }
@@ -108,11 +107,11 @@ export default function Recipes() {
     };
 
     const handleUpdateRecipeText = async (fieldName: string, textValue: string) => {
-        if (!selectedRecipe || !currentUser) return;
+        if (!selectedRecipe || !currentUserId) return;
         try
         {
             const payload = { [fieldName]: textValue };
-            const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/${currentUser.id}/recipes/${selectedRecipe.id}/${fieldName}`, payload);
+            const response = await api.put(`/users/${currentUserId}/recipes/${selectedRecipe.id}/${fieldName}`, payload);
             setSelectedRecipe(response.data);
             setRecipes(recipes.map(r => r.id === selectedRecipe.id ? response.data : r));
         }

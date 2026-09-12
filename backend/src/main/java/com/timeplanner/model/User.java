@@ -1,9 +1,9 @@
 package com.timeplanner.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +17,16 @@ public class User extends Entity<Long>
     private String email;
     @Column(name="password", nullable = false)
     private String password;
+    @Column(name="role", nullable=false)
+    @ColumnDefault("ROLE_USER")
+    private String role;
+    @Column(name="is_verified", nullable=false)
+    @ColumnDefault("false")
+    private boolean isVerified;
+    @Column(name="otp_code")
+    private String otpCode;
+    @Column(name="otp_expiry")
+    private LocalDateTime otpExpiry;
     @OneToMany(mappedBy = "user")
     private List<Day> days=new ArrayList<>();
     @OneToMany(mappedBy = "user")
@@ -47,6 +57,10 @@ public class User extends Entity<Long>
     {
         return this.password;
     }
+    public String getRole() { return this.role; }
+    public boolean getIsVerified() { return this.isVerified; }
+    public String getOtpCode() { return this.otpCode; }
+    public LocalDateTime getOtpExpiry() { return this.otpExpiry; }
     public void setUsername(String username)
     {
         this.username=username;
@@ -59,4 +73,8 @@ public class User extends Entity<Long>
     {
         this.password=password;
     }
+    public void setRole(String role) { this.role=role; }
+    public void setIsVerified(boolean isVerified) { this.isVerified=isVerified; }
+    public void setOtpCode(String otpCode) { this.otpCode=otpCode; }
+    public void setOtpExpiry(LocalDateTime otpExpiry) { this.otpExpiry=otpExpiry; }
 }

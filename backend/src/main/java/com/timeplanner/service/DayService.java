@@ -122,14 +122,7 @@ public class DayService implements DayServiceInterface
     {
         User user = userRepo.getUserById(userId);
         if (user == null) throw new RuntimeException("User not found!");
-        try
-        {
-            return dayRepo.getDayByDate(date, user);
-        }
-        catch (NoResultException e)
-        {
-            throw new NoResultException("Day does not exist");
-        }
+        return dayRepo.getDayByDate(date, user);
     }
 
     public Day getDayById(Long userId, Long dayId) throws RuntimeException
