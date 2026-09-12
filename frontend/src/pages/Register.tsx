@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from "react-router-dom";
-import { Container, Typography, TextField, Button, Box, Paper, Snackbar, Alert, InputAdornment, IconButton } from '@mui/material';
+import {
+    Container, Typography, TextField, Button, Box, Paper, Snackbar, Alert, InputAdornment, IconButton,
+    CircularProgress
+} from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import api from '../api/axios';
@@ -12,7 +15,7 @@ export default function Register() {
     const initialStep = initialEmail ? 2 : 1;
     const [step, setStep] = useState<number>(initialStep);
     const [username, setUsername]=useState('');
-    const [email, setEmail]=useState('');
+    const [email, setEmail]=useState(initialEmail);
     const [password, setPassword]=useState('');
     const [otpCode, setOtpCode]=useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -59,9 +62,15 @@ export default function Register() {
     const handleVerify = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
+        const cleanOtp = otpCode.trim();
+        if (!/^\d{6}$/.test(cleanOtp)) {
+            triggerSnackbar("OTP code must be exactly 6 digits!", "error");
+            setIsLoading(false);
+            return;
+        }
         try
         {
-            await api.post('/auth/verify-register', { email, otpCode });
+            await api.post('/auth/verify-register', { email, cleanOtp });
             triggerSnackbar("Account verified successfully", "success");
             setTimeout(() => {
                 navigate('/login');
@@ -145,7 +154,8 @@ export default function Register() {
                             }}
                         />
                         <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 2 }} size="large">
-                            {isLoading ? "Sending" : "Register"}
+                            {isLoading ? <CircularProgress size={24} color="inherit" sx={{ mr: 1 }} /> : null}
+                            {isLoading ? "Sending Code" : "Register"}
                         </Button>
                         <Typography align="center">
                             Already registered? <Link to="/login" style={{ color: '#006fa5', textDecoration: 'none' }}>Sign in</Link>
@@ -159,11 +169,12 @@ export default function Register() {
                         <TextField
                             margin="normal" required fullWidth label="Cod OTP"
                             value={otpCode} onChange={(e) => setOtpCode(e.target.value)}
-                            sx={{ maxLength: 6, '& input': { textAlign: 'center', letterSpacing: '4px', fontSize: '1.2rem' } }}
+                            sx={{ '& input': { textAlign: 'center', letterSpacing: '4px', fontSize: '1.2rem' } }}
                             disabled={isLoading}
                         />
                         <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 1 }} size="large" disabled={isLoading}>
-                            {isLoading ? "Confirming" : "Activate Account"}
+                            {isLoading ? <CircularProgress size={24} color="inherit" sx={{ mr: 1 }} /> : null}
+                            {isLoading ? "Confirming" : "Register"}
                         </Button>
                         <Button
                             fullWidth

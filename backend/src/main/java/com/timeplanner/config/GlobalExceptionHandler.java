@@ -32,4 +32,12 @@ public class GlobalExceptionHandler
         System.out.println("In RuntimeException ; Alte erori dde business");
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleAllOtherExceptions(Exception ex)
+    {
+        ex.printStackTrace();
+        return new ResponseEntity<>("An error has occured: " + ex.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
 }

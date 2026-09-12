@@ -21,7 +21,7 @@ public class JwtService
     @Value("${jwt.expiration}")
     private Integer jwtExpiration;
 
-    public String extractUsername(String token)
+    public String extractEmail(String token)
     {
         return extractClaim(token, Claims::getSubject);
     }
@@ -29,17 +29,17 @@ public class JwtService
     public String generateToken(User user)
     {
         return Jwts.builder()
-                .subject(user.getUsername())
+                .subject(user.getEmail())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())
                 .compact();
     }
 
-    public boolean isTokenValid(String token, String username)
+    public boolean isTokenValid(String token, String email)
     {
-        final String extractedUsername = extractUsername(token);
-        return (extractedUsername.equals(username)) && !isTokenExpired(token);
+        final String extractedEmail = extractEmail(token);
+        return (extractedEmail.equals(email)) && !isTokenExpired(token);
     }
 
     private boolean isTokenExpired(String token)

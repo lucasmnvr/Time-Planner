@@ -113,6 +113,3 @@ public class AuthController
         return ResponseEntity.ok(responseBody);
     }
 }
-
-///N-am verificat aia cu unverified account
-///Unde verific daca am jwt bun?

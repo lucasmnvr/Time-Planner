@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from "react-router-dom";
 import {
     Container, Typography, TextField, Button, Box, Paper,
-    Snackbar, Alert, InputAdornment, IconButton, Checkbox, FormControlLabel
+    Snackbar, Alert, InputAdornment, IconButton, Checkbox, FormControlLabel, CircularProgress
 } from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
@@ -37,6 +37,7 @@ export default function Login() {
 
     async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setIsLoading(true);
         try
         {
             await api.post('/auth/login', {
@@ -51,7 +52,7 @@ export default function Login() {
             console.error("Error while initiating login: ", error);
             if (error.response?.data==='UNVERIFIED_ACCOUNT')
             {
-                navigate('/verify-register', { state: {email} });
+                navigate('/register', { state: {email} });
             }
             else if (error.response)
             {
@@ -71,11 +72,17 @@ export default function Login() {
     async function handleVerifyLogin(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setIsLoading(true);
+        const cleanOtp = otpCode.trim();
+        if (!/^\d{6}$/.test(cleanOtp)) {
+            triggerSnackbar("OTP code must be exactly 6 digits!", "error");
+            setIsLoading(false);
+            return;
+        }
         try
         {
             const response=await api.post('/auth/verify-login', {
                 email: email,
-                otpCode: otpCode,
+                otpCode: cleanOtp,
                 rememberMe: rememberMe
             });
             login(response.data.accessToken);
@@ -156,7 +163,8 @@ export default function Login() {
                             }}
                         />
                         <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 2 }} size="large">
-                            {isLoading ? "Verify" : "Log In"}
+                            {isLoading ? <CircularProgress size={24} color="inherit" sx={{ mr: 1 }} /> : null}
+                            {isLoading ? "Sending Code" : "Log In"}
                         </Button>
                         <Typography align="center">
                             Not registered? <Link to="/register" style={{ color: '#006fa5', textDecoration: 'none' }}>Register here!</Link>
@@ -171,7 +179,6 @@ export default function Login() {
                             margin="normal" required fullWidth label="OTP Code"
                             value={otpCode} onChange={(e) => setOtpCode(e.target.value)}
                             sx={{
-                                maxLength: 6,
                                 '& input': {
                                     textAlign: 'center',
                                     letterSpacing: '4px',
@@ -186,7 +193,8 @@ export default function Login() {
                             sx={{ mt: 1 }}
                         />
                         <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 2, mb: 1 }} size="large" disabled={isLoading}>
-                            {isLoading ? "Confirming" : "Authenticate"}
+                            {isLoading ? <CircularProgress size={24} color="inherit" sx={{ mr: 1 }} /> : null}
+                            {isLoading ? "Confirming" : "Log In"}
                         </Button>
                         <Button
                             fullWidth
