@@ -18,7 +18,7 @@ public class User extends Entity<Long>
     @Column(name="password", nullable = false)
     private String password;
     @Column(name="role", nullable=false)
-    @ColumnDefault("ROLE_USER")
+    @ColumnDefault("'ROLE_USER'")
     private String role;
     @Column(name="is_verified", nullable=false)
     @ColumnDefault("false")

@@ -17,7 +17,7 @@ export default function Register() {
     const [username, setUsername]=useState('');
     const [email, setEmail]=useState(initialEmail);
     const [password, setPassword]=useState('');
-    const [otpCode, setOtpCode]=useState('');
+    const [otp, setOtp]=useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -62,15 +62,15 @@ export default function Register() {
     const handleVerify = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
-        const cleanOtp = otpCode.trim();
-        if (!/^\d{6}$/.test(cleanOtp)) {
+        const otpCode = otp.trim();
+        if (!/^\d{6}$/.test(otpCode)) {
             triggerSnackbar("OTP code must be exactly 6 digits!", "error");
             setIsLoading(false);
             return;
         }
         try
         {
-            await api.post('/auth/verify-register', { email, cleanOtp });
+            await api.post('/auth/verify-register', { email, otpCode });
             triggerSnackbar("Account verified successfully", "success");
             setTimeout(() => {
                 navigate('/login');
@@ -168,7 +168,7 @@ export default function Register() {
                         </Typography>
                         <TextField
                             margin="normal" required fullWidth label="Cod OTP"
-                            value={otpCode} onChange={(e) => setOtpCode(e.target.value)}
+                            value={otp} onChange={(e) => setOtp(e.target.value)}
                             sx={{ '& input': { textAlign: 'center', letterSpacing: '4px', fontSize: '1.2rem' } }}
                             disabled={isLoading}
                         />

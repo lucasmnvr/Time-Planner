@@ -12,3 +12,5 @@ target/
 
 # Log-uri
 *.log
+
+.env
