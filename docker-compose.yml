@@ -31,6 +31,16 @@ services:
     networks:
       - timeplanner_network
 
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - timeplanner_network
+
 volumes:
   postgres_data:
 
