@@ -1,5 +1,6 @@
 package com.timeplanner.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.List;
 })
 public class Day extends Entity<Long>
 {
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name="user_id")
     private User user;
@@ -35,9 +37,11 @@ public class Day extends Entity<Long>
     private int steps;
     @Column(name="notes", length = 500)
     private String notes;
-    @OneToMany(mappedBy = "day")
+    @JsonIgnore
+    @OneToMany(mappedBy = "day", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Task> tasks=new ArrayList<>();
-    @OneToMany(mappedBy = "day")
+    @JsonIgnore
+    @OneToMany(mappedBy = "day", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Meal> meals=new ArrayList<>();
     public Day(){}
     public Day(User user, LocalDate date)
@@ -45,12 +49,12 @@ public class Day extends Entity<Long>
         this.user=user;
         this.date=date;
         this.mark=null;
-        this.weight=-1;
-        this.calories=-1;
-        this.protein=-1;
-        this.carbs=-1;
-        this.fats=-1;
-        this.steps=-1;
+        this.weight=0;
+        this.calories=0;
+        this.protein=0;
+        this.carbs=0;
+        this.fats=0;
+        this.steps=0;
         this.notes="";
     }
     public Day(Long id, User user, LocalDate date)
@@ -59,12 +63,12 @@ public class Day extends Entity<Long>
         this.user=user;
         this.date=date;
         this.mark=null;
-        this.weight=-1;
-        this.calories=-1;
-        this.protein=-1;
-        this.carbs=-1;
-        this.fats=-1;
-        this.steps=-1;
+        this.weight=0;
+        this.calories=0;
+        this.protein=0;
+        this.carbs=0;
+        this.fats=0;
+        this.steps=0;
         this.notes="";
     }
     public Day(Long id, User user, LocalDate date, DayMark mark, float weight, int calories, int protein, int carbs, int fats, int steps, String notes)

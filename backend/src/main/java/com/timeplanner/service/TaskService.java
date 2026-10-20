@@ -5,6 +5,7 @@ import com.timeplanner.model.Recipe;
 import com.timeplanner.model.Task;
 import com.timeplanner.repository.DayRepositoryInterface;
 import com.timeplanner.repository.TaskRepositoryInterface;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class TaskService implements TaskServiceInterface
 {
     private final TaskRepositoryInterface taskRepo;

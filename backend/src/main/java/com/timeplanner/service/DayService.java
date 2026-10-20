@@ -7,14 +7,17 @@ import com.timeplanner.repository.DayRepository;
 import com.timeplanner.repository.DayRepositoryInterface;
 import com.timeplanner.repository.UserRepositoryInterface;
 import jakarta.persistence.NoResultException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
+@Transactional
 public class DayService implements DayServiceInterface
 {
     private final DayRepositoryInterface dayRepo;
@@ -122,7 +125,9 @@ public class DayService implements DayServiceInterface
     {
         User user = userRepo.getUserById(userId);
         if (user == null) throw new RuntimeException("User not found!");
-        return dayRepo.getDayByDate(date, user);
+        Optional<Day> d=dayRepo.getDayByDate(date, user);
+        if (d.isPresent()) return d.get();
+        else throw new RuntimeException("Day not found!");
     }
 
     public Day getDayById(Long userId, Long dayId) throws RuntimeException

@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class ApplicationConfig
@@ -17,14 +19,20 @@ public class ApplicationConfig
     @Bean
     public UserDetailsService userDetailsService()
     {
-        return email -> {
-            User user=userRepository.getUserByEmail(email);
-            if (user==null) throw new UsernameNotFoundException("User not found with email: "+email);
+        return userId -> {
+            User user=userRepository.getUserById(Long.parseLong(userId));
+            if (user==null) throw new UsernameNotFoundException("User not found with id: "+userId);
             return org.springframework.security.core.userdetails.User.builder()
-                    .username(user.getEmail())
+                    .username(String.valueOf(user.getId()))
                     .password(user.getPassword())
                     .roles(user.getRole())
                     .build();
         };
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder()
+    {
+        return new BCryptPasswordEncoder();
     }
 }

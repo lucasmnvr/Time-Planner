@@ -9,6 +9,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,12 +27,16 @@ public class AuthService
     private JwtService jwtService;
     @Autowired
     private RefreshTokenService refreshTokenService;
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private static final SecureRandom secureRandom=new SecureRandom();
 
     @Transactional
     public void registerUser(String username, String email, String password)
     {
-        if (!userRepository.isEmailAvailable(email, -1L) || !userRepository.isUsernameAvailable(username, -1L)) {
+        if (!userRepository.isEmailAvailable(email, -1L) || !userRepository.isUsernameAvailable(username, -1L))
+        {
             throw new RuntimeException("Username or Email already exists!");
         }
         String hashed=passwordEncoder.encode(password);
@@ -47,61 +52,71 @@ public class AuthService
     @Transactional
     public void verifyRegisterOtp(String email, String otpCode)
     {
-        User user=userRepository.getUserByEmail(email);
-        if (user==null) throw new RuntimeException("User not found");
-        if (user.getIsVerified()) throw new RuntimeException("Account is already verified");
-        if (user.getOtpCode()==null || !user.getOtpCode().equals(otpCode)) throw new RuntimeException("Invalid OTP Code");
-        if (user.getOtpExpiry().isBefore(LocalDateTime.now())) throw new RuntimeException("OTP Code has expired. Please request a new one");
-        user.setIsVerified(true);
-        user.setOtpCode(null);
-        user.setOtpExpiry(null);
-        userRepository.editUser(user);
+        Optional<User> u=userRepository.getUserByEmail(email);
+        if (u.isPresent())
+        {
+            User user=u.get();
+            if (user.getIsVerified()) throw new RuntimeException("Account is already verified");
+            if (user.getOtpCode()==null || !user.getOtpCode().equals(otpCode)) throw new RuntimeException("Invalid OTP Code");
+            if (user.getOtpExpiry().isBefore(LocalDateTime.now())) throw new RuntimeException("OTP Code has expired. Please request a new one");
+            user.setIsVerified(true);
+            user.setOtpCode(null);
+            user.setOtpExpiry(null);
+            userRepository.editUser(user);
+        }
+        else throw new RuntimeException("User not found");
     }
 
     @Transactional(dontRollbackOn = UnverifiedAccountException.class)
     public void initiateLogin(String email, String password)
     {
-        User user=userRepository.getUserByEmail(email);
-        if (user == null || !passwordEncoder.matches(password, user.getPassword()))
+        Optional<User> u=userRepository.getUserByEmail(email);
+        if (u.isEmpty() || !passwordEncoder.matches(password, u.get().getPassword()))
         {
             throw new RuntimeException("Invalid email or password.");
         }
-        String otpCode = generateOTP();
-        user.setOtpCode(otpCode);
-        user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
-        userRepository.editUser(user);
-        emailService.sendOtpEmail(user.getEmail(), otpCode);
-        if (!user.getIsVerified())
+        else
         {
-            throw new UnverifiedAccountException("UNVERIFIED_ACCOUNT");
+            User user=u.get();
+            String otpCode = generateOTP();
+            user.setOtpCode(otpCode);
+            user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
+            userRepository.editUser(user);
+            emailService.sendOtpEmail(user.getEmail(), otpCode);
+            if (!user.getIsVerified())
+            {
+                throw new UnverifiedAccountException("UNVERIFIED_ACCOUNT");
+            }
         }
     }
 
     @Transactional
-    public Map<String, String> finalizeLogin(String email, String otpCode, boolean rememberMe)
+    public Map<String, Object> finalizeLogin(String email, String otpCode, boolean rememberMe)
     {
-        User user=userRepository.getUserByEmail(email);
-        if (user != null && !user.getIsVerified())
+        Optional<User> u=userRepository.getUserByEmail(email);
+        if (u.isPresent() && !u.get().getIsVerified())
         {
             throw new RuntimeException("Account not verified. Please verify your account first.");
         }
-        if (user==null || user.getOtpCode()==null || !user.getOtpCode().equals(otpCode))
+        if (u.isEmpty() || u.get().getOtpCode()==null || !u.get().getOtpCode().equals(otpCode))
         {
             throw new RuntimeException("Invalid OTP Code");
         }
-        if (user.getOtpExpiry().isBefore(LocalDateTime.now()))
+        if (u.get().getOtpExpiry().isBefore(LocalDateTime.now()))
         {
             throw new RuntimeException("OTP Code has expired. Please log in again");
         }
+        User user=u.get();
         user.setOtpCode(null);
         user.setOtpExpiry(null);
         userRepository.editUser(user);
-        Map<String, String> tokens = new HashMap<>();
+        Map<String, Object> tokens = new HashMap<>();
         String accessToken = jwtService.generateToken(user);
         tokens.put("accessToken", accessToken);
-        tokens.put("userId", String.valueOf(user.getId()));
+        tokens.put("userId", user.getId());
         tokens.put("username", user.getUsername());
-        if (rememberMe) {
+        if (rememberMe)
+        {
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
             tokens.put("refreshToken", refreshToken.getToken());
         }
@@ -111,13 +126,17 @@ public class AuthService
     @Transactional
     public void resendCode(String email)
     {
-        User user=userRepository.getUserByEmail(email);
-        if (user == null) throw new RuntimeException("User not found");
-        String otpCode = generateOTP();
-        user.setOtpCode(otpCode);
-        user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
-        userRepository.editUser(user);
-        emailService.sendOtpEmail(user.getEmail(), otpCode);
+        Optional<User> u=userRepository.getUserByEmail(email);
+        if (u.isEmpty()) throw new RuntimeException("User not found");
+        else
+        {
+            User user=u.get();
+            String otpCode = generateOTP();
+            user.setOtpCode(otpCode);
+            user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
+            userRepository.editUser(user);
+            emailService.sendOtpEmail(user.getEmail(), otpCode);
+        }
     }
 
     public Map<String, Object> refreshAccessToken(String refreshTokenRaw)
@@ -141,7 +160,8 @@ public class AuthService
     }
 
     @Transactional
-    public void logoutUser(String refreshTokenRaw) {
+    public void logoutUser(String refreshTokenRaw)
+    {
         Optional<RefreshToken> tokenOpt = refreshTokenService.findByToken(refreshTokenRaw);
         if (tokenOpt.isPresent())
         {
@@ -151,12 +171,12 @@ public class AuthService
 
     private String generateOTP()
     {
-        Random random = new Random();
-        int otp = 100000 + random.nextInt(900000);
+        int otp = 100000 + secureRandom.nextInt(900000);
         return String.valueOf(otp);
     }
 }
 
-class UnverifiedAccountException extends RuntimeException {
+class UnverifiedAccountException extends RuntimeException
+{
     public UnverifiedAccountException(String message) { super(message); }
 }

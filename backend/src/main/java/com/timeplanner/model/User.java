@@ -1,5 +1,6 @@
 package com.timeplanner.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
@@ -11,25 +12,30 @@ import java.util.List;
 @Table(name="users")
 public class User extends Entity<Long>
 {
-    @Column(name="username", nullable = false)
+    @Column(name="username", nullable = false, unique = true)
     private String username;
-    @Column(name="email", nullable = false)
+    @Column(name="email", nullable = false, unique = true)
     private String email;
+    @JsonIgnore
     @Column(name="password", nullable = false)
     private String password;
     @Column(name="role", nullable=false)
-    @ColumnDefault("'ROLE_USER'")
+    @ColumnDefault("'USER'")
     private String role;
     @Column(name="is_verified", nullable=false)
     @ColumnDefault("false")
     private boolean isVerified;
+    @JsonIgnore
     @Column(name="otp_code")
     private String otpCode;
+    @JsonIgnore
     @Column(name="otp_expiry")
     private LocalDateTime otpExpiry;
-    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Day> days=new ArrayList<>();
-    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Recipe> recipes=new ArrayList<>();
     public User(){}
     public User(String username,String email,String password)

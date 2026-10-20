@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,86 +25,74 @@ public class MealController
     }
 
     @PostMapping
-    public ResponseEntity<?> addMeal(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody NewMealDTO dto)
+    public ResponseEntity<?> addMeal(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody NewMealDTO dto, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Meal meal = mealService.addMeal(userId, dayId, dto.recipeId(), dto.servings());
-            return new ResponseEntity<>(meal, HttpStatus.CREATED);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        Meal meal = mealService.addMeal(userId, dayId, dto.recipeId(), dto.servings());
+        return new ResponseEntity<>(meal, HttpStatus.CREATED);
     }
 
     @PutMapping("/{mealId}/recipe")
-    public ResponseEntity<?> editRecipe(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, @RequestParam("value") Long recipeId)
+    public ResponseEntity<?> editRecipe(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, @RequestParam("value") Long recipeId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Meal meal = mealService.editRecipe(userId, dayId, mealId, recipeId);
-            return new ResponseEntity<>(meal, HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        Meal meal = mealService.editRecipe(userId, dayId, mealId, recipeId);
+        return new ResponseEntity<>(meal, HttpStatus.OK);
     }
 
     @PutMapping("/{mealId}/servings")
-    public ResponseEntity<?> editServings(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, @RequestParam("value") float servings)
+    public ResponseEntity<?> editServings(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, @RequestParam("value") float servings, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Meal meal = mealService.editServings(userId, dayId, mealId, servings);
-            return new ResponseEntity<>(meal, HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        Meal meal = mealService.editServings(userId, dayId, mealId, servings);
+        return new ResponseEntity<>(meal, HttpStatus.OK);
     }
 
     @DeleteMapping("/{mealId}")
-    public ResponseEntity<?> deleteMeal(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId)
+    public ResponseEntity<?> deleteMeal(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            mealService.deleteMeal(userId, dayId, mealId);
-            return new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        mealService.deleteMeal(userId, dayId, mealId);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @GetMapping
-    public ResponseEntity<?> getMealsOfDay(@PathVariable Long userId, @PathVariable Long dayId)
+    public ResponseEntity<?> getMealsOfDay(@PathVariable Long userId, @PathVariable Long dayId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            List<Meal> meals = mealService.getMealsOfDay(userId, dayId);
-            return new ResponseEntity<>(meals, HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        List<Meal> meals = mealService.getMealsOfDay(userId, dayId);
+        return new ResponseEntity<>(meals, HttpStatus.OK);
     }
 
     @GetMapping("/{mealId}")
-    public ResponseEntity<?> getMeal(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId)
+    public ResponseEntity<?> getMeal(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long mealId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Meal meal = mealService.getMeal(userId, dayId, mealId);
-            return new ResponseEntity<>(meal, HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        Meal meal = mealService.getMeal(userId, dayId, mealId);
+        return new ResponseEntity<>(meal, HttpStatus.OK);
     }
 }

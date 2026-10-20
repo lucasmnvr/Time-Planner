@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalTime;
@@ -25,58 +26,50 @@ public class TaskController
     }
 
     @PostMapping
-    public ResponseEntity<?> addTask(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody NewTaskDTO dto)
+    public ResponseEntity<?> addTask(@PathVariable Long userId, @PathVariable Long dayId, @Valid @RequestBody NewTaskDTO dto, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Task task=taskService.addTask(userId,dayId,dto.start(),dto.end(),dto.description());
-            return new ResponseEntity<>(task, HttpStatus.CREATED);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        Task task=taskService.addTask(userId,dayId,dto.start(),dto.end(),dto.description());
+        return new ResponseEntity<>(task, HttpStatus.CREATED);
     }
 
     @PutMapping("/{taskId}")
-    public ResponseEntity<?> editTask(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @Valid @RequestBody NewTaskDTO dto)
+    public ResponseEntity<?> editTask(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, @Valid @RequestBody NewTaskDTO dto, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            Task task=taskService.editTask(userId,dayId,taskId,dto.start(),dto.end(),dto.description());
-            return new ResponseEntity<>(task,HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        Task task=taskService.editTask(userId,dayId,taskId,dto.start(),dto.end(),dto.description());
+        return new ResponseEntity<>(task,HttpStatus.OK);
     }
 
     @DeleteMapping("/{taskId}")
-    public ResponseEntity<?> deleteTask(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId)
+    public ResponseEntity<?> deleteTask(@PathVariable Long userId, @PathVariable Long dayId, @PathVariable Long taskId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            taskService.deleteTask(userId,dayId,taskId);
-            return new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        taskService.deleteTask(userId,dayId,taskId);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @GetMapping
-    public ResponseEntity<?> getTasks(@PathVariable Long userId, @PathVariable Long dayId)
+    public ResponseEntity<?> getTasks(@PathVariable Long userId, @PathVariable Long dayId, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(userId))
         {
-            List<Task> tasks=taskService.getTasksOfDay(userId,dayId);
-            return new ResponseEntity<>(tasks,HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        List<Task> tasks=taskService.getTasksOfDay(userId,dayId);
+        return new ResponseEntity<>(tasks,HttpStatus.OK);
     }
 }

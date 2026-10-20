@@ -6,6 +6,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -16,13 +17,7 @@ public class UserRepository implements UserRepositoryInterface
 
     public User addUser(User user)
     {
-        TypedQuery<Long> q=em.createQuery("select count(u) from User u where u.username=:un or u.email=:em", Long.class);
-        q.setParameter("un",user.getUsername());
-        q.setParameter("em",user.getEmail());
-        if (q.getSingleResult()==0L)
-        {
-            em.persist(user);
-        }
+        em.persist(user);
         return user;
     }
 
@@ -36,23 +31,31 @@ public class UserRepository implements UserRepositoryInterface
         em.remove(user);
     }
 
-    public User getUserByUsername(String username)
+    public Optional<User> getUserByUsername(String username)
     {
-        TypedQuery<User> q=em.createQuery("from User s where s.username=:u",User.class);
-        q.setParameter("u",username);
-        return q.getSingleResult();
+        try
+        {
+            TypedQuery<User> q=em.createQuery("from User s where s.username=:u",User.class);
+            q.setParameter("u",username);
+            return Optional.of(q.getSingleResult());
+        }
+        catch (NoResultException e)
+        {
+            return Optional.empty();
+        }
     }
 
-    public User getUserByEmail(String email) {
+    public Optional<User> getUserByEmail(String email)
+    {
         try
         {
             TypedQuery<User> q = em.createQuery("from User u where u.email = :e", User.class);
             q.setParameter("e", email);
-            return q.getSingleResult();
+            return Optional.of(q.getSingleResult());
         }
         catch (NoResultException e)
         {
-            return null;
+            return Optional.empty();
         }
     }
 

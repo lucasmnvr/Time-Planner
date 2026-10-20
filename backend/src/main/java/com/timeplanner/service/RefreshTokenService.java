@@ -23,6 +23,7 @@ public class RefreshTokenService
     {
         User user = userRepository.getUserById(userId);
         if (user == null) throw new RuntimeException("User not found");
+        refreshTokenRepository.deleteByUser(user);
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUser(user);
         refreshToken.setToken(UUID.randomUUID().toString());

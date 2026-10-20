@@ -3,6 +3,7 @@ package com.timeplanner.repository;
 import com.timeplanner.model.Day;
 import com.timeplanner.model.User;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -20,13 +22,7 @@ public class DayRepository implements DayRepositoryInterface
 
     public Day addDay(Day day)
     {
-        TypedQuery<Long> q=em.createQuery("select count(d) from Day d where d.date=:a and d.user=:u",Long.class);
-        q.setParameter("a",day.getDate());
-        q.setParameter("u",day.getUser());
-        if (q.getSingleResult()==0L)
-        {
-            em.persist(day);
-        }
+        em.persist(day);
         return day;
     }
 
@@ -40,12 +36,19 @@ public class DayRepository implements DayRepositoryInterface
         em.remove(day);
     }
 
-    public Day getDayByDate(LocalDate date,User user)
+    public Optional<Day> getDayByDate(LocalDate date, User user)
     {
-        TypedQuery<Day> q=em.createQuery("from Day d where d.date=:a and d.user=:u",Day.class);
-        q.setParameter("a",date);
-        q.setParameter("u",user);
-        return q.getSingleResult();
+        try
+        {
+            TypedQuery<Day> q=em.createQuery("from Day d where d.date=:a and d.user=:u",Day.class);
+            q.setParameter("a",date);
+            q.setParameter("u",user);
+            return Optional.of(q.getSingleResult());
+        }
+        catch (NoResultException e)
+        {
+            return Optional.empty();
+        }
     }
 
     public Day getDayById(Long id)

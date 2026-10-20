@@ -1,5 +1,6 @@
 package com.timeplanner.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import com.timeplanner.model.Entity;
 
@@ -10,6 +11,7 @@ import java.util.List;
 @Table(name="recipes")
 public class Recipe extends Entity<Long>
 {
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name="user_id",nullable = false)
     private User user;
@@ -29,7 +31,8 @@ public class Recipe extends Entity<Long>
     private int fats;
     @Column(name="is_recipe",nullable = false)
     private boolean isRecipe;
-    @OneToMany(mappedBy = "recipe")
+    @JsonIgnore
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Meal> meals=new ArrayList<>();
     public Recipe(){}
     public Recipe(User user, String title, String ingredients, String preparation, int calories, int protein, int carbs, int fats, boolean isRecipe)

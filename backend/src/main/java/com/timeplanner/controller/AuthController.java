@@ -51,11 +51,11 @@ public class AuthController
     @PostMapping("/verify-login")
     public ResponseEntity<?> verifyLogin(@Valid @RequestBody VerifyDTO dto)
     {
-        Map<String, String> tokens=authService.finalizeLogin(dto.email(), dto.otpCode(), dto.rememberMe());
-        String accessToken=tokens.get("accessToken");
-        String refreshToken=tokens.get("refreshToken");
-        String userId = tokens.get("userId");
-        String username = tokens.get("username");
+        Map<String, Object> tokens=authService.finalizeLogin(dto.email(), dto.otpCode(), dto.rememberMe());
+        String accessToken=tokens.get("accessToken").toString();
+        String refreshToken=tokens.get("refreshToken").toString();
+        Long userId = Long.parseLong(tokens.get("userId").toString());
+        String username = tokens.get("username").toString();
 
         if (refreshToken!=null)
         {

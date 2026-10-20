@@ -4,12 +4,14 @@ import com.timeplanner.model.Recipe;
 import com.timeplanner.model.User;
 import com.timeplanner.repository.RecipeRepositoryInterface;
 import com.timeplanner.repository.UserRepositoryInterface;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class RecipeService implements RecipeServiceInterface
 {
     private final RecipeRepositoryInterface recipeRepo;

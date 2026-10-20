@@ -1,5 +1,6 @@
 package com.timeplanner.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -9,6 +10,7 @@ import jakarta.persistence.Table;
 @Table(name="meals")
 public class Meal extends Entity<Long>
 {
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name="day_id",nullable = false)
     private Day day;

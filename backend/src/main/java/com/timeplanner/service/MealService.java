@@ -7,12 +7,14 @@ import com.timeplanner.model.Task;
 import com.timeplanner.repository.DayRepositoryInterface;
 import com.timeplanner.repository.MealRepositoryInterface;
 import com.timeplanner.repository.RecipeRepositoryInterface;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class MealService implements MealServiceInterface
 {
     private MealRepositoryInterface mealRepo;
@@ -35,7 +37,11 @@ public class MealService implements MealServiceInterface
         {
             Recipe recipe=recipeRepo.getRecipeById(recipeId);
             if (recipe == null) throw new RuntimeException("Recipe not found!");
-            Meal meal=new Meal(day,recipe,servings);
+            if (!recipe.getUser().getId().equals(userId))
+            {
+                throw new RuntimeException("Access denied!");
+            }
+            Meal meal = new Meal(day, recipe, servings);
             return mealRepo.addMeal(meal);
         }
         else throw new RuntimeException("Access denied!");
@@ -46,6 +52,10 @@ public class MealService implements MealServiceInterface
         Meal meal=getMeal(userId,dayId,mealId);
         Recipe recipe=recipeRepo.getRecipeById(recipeId);
         if (recipe == null) throw new RuntimeException("Recipe not found!");
+        if (!recipe.getUser().getId().equals(userId))
+        {
+            throw new RuntimeException("Access denied!");
+        }
         meal.setRecipe(recipe);
         return mealRepo.editMeal(meal);
     }

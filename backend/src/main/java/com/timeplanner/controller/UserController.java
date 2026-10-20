@@ -6,9 +6,11 @@ import com.timeplanner.dto.UserEditDTO;
 import com.timeplanner.model.User;
 import com.timeplanner.service.UserServiceInterface;
 import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -24,30 +26,26 @@ public class UserController
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> editUser(@Valid @RequestBody UserEditDTO dto, @PathVariable Long id)
+    public ResponseEntity<?> editUser(@Valid @RequestBody UserEditDTO dto, @PathVariable Long id, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(id))
         {
-            User user=userService.editUserAccount(id,dto.username(),dto.email(),dto.password());
-            return new ResponseEntity<>(user,HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        User user=userService.editUserAccount(id,dto.username(),dto.email(),dto.password());
+        return new ResponseEntity<>(user,HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id)
+    public ResponseEntity<?> deleteUser(@PathVariable Long id, Authentication authentication)
     {
-        try
+        Long loggedInUserId = Long.parseLong(authentication.getName());
+        if (!loggedInUserId.equals(id))
         {
-            userService.deleteUserAccount(id);
-            return new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>("Access denied!", HttpStatus.FORBIDDEN);
         }
-        catch (RuntimeException e)
-        {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
+        userService.deleteUserAccount(id);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }

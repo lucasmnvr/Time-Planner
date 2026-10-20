@@ -1,6 +1,6 @@
 import {
     Box, Button, Divider, Typography, IconButton, Paper, TextField, Dialog, DialogTitle, DialogContent,
-    DialogActions, Tabs, Tab, FormControl, InputLabel, Select, MenuItem
+    DialogActions, Tabs, Tab, FormControl, InputLabel, Select, MenuItem, Snackbar, Alert
 } from "@mui/material";
 import axios from "axios";
 import api from "../api/axios";
@@ -35,6 +35,16 @@ const darkTheme = createTheme({
     },
 });
 
+interface EditValuesType {
+    calories: number | string;
+    protein: number | string;
+    carbs: number | string;
+    fats: number | string;
+    weight: number | string;
+    steps: number | string;
+    notes: string;
+}
+
 export default function Dashboard() {
 
     const [dayData, setDayData] = useState<any>(null);
@@ -42,6 +52,14 @@ export default function Dashboard() {
     const [isEditingMark, setIsEditingMark] = useState(false);
     const currentUserId = localStorage.getItem('currentUserId');
     const [anchorEl, setAnchorEl]=useState<HTMLButtonElement | null>(null);
+
+    const [editValues, setEditValues] = useState<any>({
+        calories: 0, protein: 0, carbs: 0, fats: 0, weight: 0, steps: 0, notes: ''
+    });
+
+    const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'error' | 'success' }>({
+        open: false, message: '', severity: 'success'
+    });
 
     const [tasks, setTasks] = useState<any[]>([]);
     const [openTaskModal, setOpenTaskModal] = useState(false);
@@ -78,6 +96,31 @@ export default function Dashboard() {
         }
     }
 
+    const handleCloseToast = (_event?: React.SyntheticEvent | Event, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setToast((prev) => ({ ...prev, open: false }));
+    };
+
+    const showToast = (message: string, severity: 'error' | 'success' = 'error') => {
+        setToast({ open: true, message, severity });
+    };
+
+    useEffect(() => {
+        if (dayData) {
+            setEditValues({
+                calories: dayData.calories || 0,
+                protein: dayData.protein || 0,
+                carbs: dayData.carbs || 0,
+                fats: dayData.fats || 0,
+                weight: dayData.weight || 0,
+                steps: dayData.steps || 0,
+                notes: dayData.notes || ''
+            });
+        }
+    }, [dayData]);
+
     useEffect(() => {
         async function fetchDay() {
             if (!currentUserId) return;
@@ -99,7 +142,8 @@ export default function Dashboard() {
                     }
                     else
                     {
-                        throw error;
+                        console.error("Critical error fetching day:", error);
+                        showToast("Failed to fetch initial day data");
                     }
                 }
                 if (currentDay)
@@ -113,7 +157,8 @@ export default function Dashboard() {
             }
             catch (error)
             {
-                console.error("Error while fetching day or tasks: ", error);
+                console.error("Error while fetching tasks or meals: ", error);
+                showToast("Failed to load tasks or meals");
             }
         }
         fetchDay();
@@ -150,17 +195,46 @@ export default function Dashboard() {
         setCurrentDate(prevDay);
     }
 
-    const handleUpdateStat = async (statName: string, value: string) => {
+    const handleInputChange = (field: keyof EditValuesType, value: string) => {
+        setEditValues((prev: EditValuesType) => ({ ...prev, [field]: value }));
+    };
+
+    const handleUpdateStat = async (statName: keyof EditValuesType, value: string) => {
         if (!dayData || !currentUserId) return;
+        const isFloatStat = statName === 'weight';
+        const regex = isFloatStat ? /^-?\d*(\.\d+)?$/ : /^-?\d+$/;
+
+        if (!regex.test(value)) {
+            showToast(`Invalid format for ${statName}. Please enter a valid number.`);
+            setEditValues((prev: EditValuesType) => ({ ...prev, [statName]: dayData[statName] }));
+            return;
+        }
+
         const numericValue = parseFloat(value) || 0;
+        if (numericValue < 0) {
+            showToast(`${statName} cannot be negative.`);
+            setEditValues((prev: EditValuesType) => ({ ...prev, [statName]: dayData[statName] }));
+            return;
+        }
         try
         {
             const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/${statName}?value=${numericValue}`);
             setDayData(response.data);
+            showToast(`${statName} updated`, 'success');
         }
         catch (error)
         {
             console.error(`Error when updating ${statName}: `, error);
+            if (axios.isAxiosError(error))
+            {
+                const errorMsg = error.response?.data || `Failed to update ${statName}`;
+                showToast(typeof errorMsg === 'string' ? errorMsg : "Invalid request");
+            }
+            else
+            {
+                showToast("An unexpected error occurred");
+            }
+            setEditValues((prev: EditValuesType) => ({ ...prev, [statName]: dayData[statName] }));
         }
     };
 
@@ -171,10 +245,12 @@ export default function Dashboard() {
             const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/mark?value=${markName}`);
             setDayData(response.data);
             setIsEditingMark(false);
+            showToast(`Day marked as ${markName}`, 'success');
         }
         catch (error)
         {
             console.error("Error when updating mark: ", error);
+            showToast("Failed to update mark");
         }
     }
 
@@ -185,10 +261,13 @@ export default function Dashboard() {
             const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/notes`, { notes: noteMessage });
             setDayData(response.data);
             setIsEditingMark(false);
+            showToast('Notes saved', 'success');
         }
         catch (error)
         {
             console.error("Error when updating notes: ", error);
+            showToast("Failed to save notes");
+            setEditValues((prev: EditValuesType) => ({ ...prev, notes: dayData.notes }));
         }
     }
 
@@ -228,17 +307,28 @@ export default function Dashboard() {
             {
                 const response = await api.put(`/users/${currentUserId}/days/${dayData.id}/tasks/${editingTaskId}`, payload);
                 setTasks(tasks.map(t=> t.id===editingTaskId ? response.data : t));
+                showToast("Task updated", 'success');
             }
             else
             {
                 const response = await api.post(`/users/${currentUserId}/days/${dayData.id}/tasks`, payload);
                 setTasks([...tasks, response.data]);
+                showToast("Task added", 'success');
             }
             closeTaskModal();
         }
         catch (error)
         {
             console.error("Error when saving new task: ", error);
+            if (axios.isAxiosError(error))
+            {
+                const errorMsg = error.response?.data || "Failed to save task";
+                showToast(typeof errorMsg === 'string' ? errorMsg : "Invalid request");
+            }
+            else
+            {
+                showToast("An unexpected error occurred");
+            }
         }
     }
 
@@ -248,10 +338,12 @@ export default function Dashboard() {
         {
             await api.delete(`/users/${currentUserId}/days/${dayData.id}/tasks/${taskId}`);
             setTasks(tasks.filter(task=>task.id!==taskId));
+            showToast("Task deleted", 'success');
         }
         catch (error)
         {
             console.error("Error when deleting task: ", error);
+            showToast("Failed to delete task");
         }
     }
 
@@ -262,11 +354,23 @@ export default function Dashboard() {
 
     async function addMeal() {
         if (!dayData || !currentUserId) return;
+        if (mealTab !== 2 && !selectedRecipeId) {
+            showToast("Please select a recipe");
+            return;
+        }
+        if (mealServings <= 0) {
+            showToast("Servings must be a positive number");
+            return;
+        }
         try
         {
             let finalRecipeId = selectedRecipeId;
             if (mealTab === 2)
             {
+                if (!newQuickTitle.trim()) {
+                    showToast("Please enter an item name");
+                    return;
+                }
                 const recipePayload = {
                     title: newQuickTitle,
                     ingredients: "N/A",
@@ -293,8 +397,16 @@ export default function Dashboard() {
             const newProtein = Math.max(0, dayData.protein) + (newMeal.recipe.protein * newMeal.servings);
             const newCarbs = Math.max(0, dayData.carbs) + (newMeal.recipe.carbs * newMeal.servings);
             const newFats = Math.max(0, dayData.fats) + (newMeal.recipe.fats * newMeal.servings);
-            setDayData({
+            const updatedDay = {
                 ...dayData,
+                calories: newCalories,
+                protein: newProtein,
+                carbs: newCarbs,
+                fats: newFats
+            };
+            setDayData(updatedDay);
+            setEditValues({
+                ...editValues,
                 calories: newCalories,
                 protein: newProtein,
                 carbs: newCarbs,
@@ -303,6 +415,7 @@ export default function Dashboard() {
             await api.put(`/users/${currentUserId}/days/${dayData.id}/macros`, {
                 calories: newCalories, protein: newProtein, carbs: newCarbs, fats: newFats
             });
+            showToast("Meal added", 'success');
             setOpenMealModal(false);
             setNewQuickTitle(''); setNewQuickCalories(0); setNewQuickProtein(0); setNewQuickCarbs(0); setNewQuickFats(0);
             setSelectedRecipeId(''); setMealServings(1);
@@ -310,6 +423,15 @@ export default function Dashboard() {
         catch (error)
         {
             console.error("Error adding meal: ", error);
+            if (axios.isAxiosError(error))
+            {
+                const errorMsg = error.response?.data || "Failed to add meal";
+                showToast(typeof errorMsg === 'string' ? errorMsg : "Invalid request");
+            }
+            else
+            {
+                showToast("An unexpected error occurred");
+            }
         }
     }
 
@@ -325,8 +447,16 @@ export default function Dashboard() {
                 const newProtein = Math.max(0, Math.max(0, dayData.protein) - (mealToDelete.recipe.protein * mealToDelete.servings));
                 const newCarbs = Math.max(0, Math.max(0, dayData.carbs) - (mealToDelete.recipe.carbs * mealToDelete.servings));
                 const newFats = Math.max(0, Math.max(0, dayData.fats) - (mealToDelete.recipe.fats * mealToDelete.servings));
-                setDayData({
+                const updatedDay = {
                     ...dayData,
+                    calories: newCalories,
+                    protein: newProtein,
+                    carbs: newCarbs,
+                    fats: newFats
+                };
+                setDayData(updatedDay);
+                setEditValues({
+                    ...editValues,
                     calories: newCalories,
                     protein: newProtein,
                     carbs: newCarbs,
@@ -335,11 +465,13 @@ export default function Dashboard() {
                 await api.put(`/users/${currentUserId}/days/${dayData.id}/macros`, {
                     calories: newCalories, protein: newProtein, carbs: newCarbs, fats: newFats
                 });
+                showToast("Meal removed", 'success');
             }
         }
         catch (error)
         {
             console.error("Error deleting meal: ", error);
+            showToast("Failed to delete meal");
         }
     }
 
@@ -386,8 +518,8 @@ export default function Dashboard() {
                                                         <Typography sx={{ width: '65px' }}>Calories:</Typography>
                                                         <TextField
                                                             variant="outlined" size="small"
-                                                            key={`cal-${dayData.calories}`}
-                                                            defaultValue={dayData.calories || 0}
+                                                            value={editValues.calories}
+                                                            onChange={(e) => handleInputChange('calories', e.target.value)}
                                                             onBlur={(e) => handleUpdateStat('calories', e.target.value)}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                             sx={customInputStyle}
@@ -397,8 +529,8 @@ export default function Dashboard() {
                                                         <Typography sx={{ width: '60px' }}>Protein:</Typography>
                                                         <TextField
                                                             variant="outlined" size="small"
-                                                            key={`prot-${dayData.protein}`}
-                                                            defaultValue={dayData.protein || 0}
+                                                            value={editValues.protein}
+                                                            onChange={(e) => handleInputChange('protein', e.target.value)}
                                                             onBlur={(e) => handleUpdateStat('protein', e.target.value)}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                             sx={customInputStyle}
@@ -408,8 +540,8 @@ export default function Dashboard() {
                                                         <Typography sx={{ width: '65px' }} >Carbs:</Typography>
                                                         <TextField
                                                             variant="outlined" size="small"
-                                                            key={`carb-${dayData.carbs}`}
-                                                            defaultValue={dayData.carbs || 0}
+                                                            value={editValues.carbs}
+                                                            onChange={(e) => handleInputChange('carbs', e.target.value)}
                                                             onBlur={(e) => handleUpdateStat('carbs', e.target.value)}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                             sx={customInputStyle}
@@ -419,8 +551,8 @@ export default function Dashboard() {
                                                         <Typography sx={{ width: '60px' }}>Fats:</Typography>
                                                         <TextField
                                                             variant="outlined" size="small"
-                                                            key={`fat-${dayData.fats}`}
-                                                            defaultValue={dayData.fats || 0}
+                                                            value={editValues.fats}
+                                                            onChange={(e) => handleInputChange('fats', e.target.value)}
                                                             onBlur={(e) => handleUpdateStat('fats', e.target.value)}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                             sx={customInputStyle}
@@ -444,8 +576,8 @@ export default function Dashboard() {
                                                     <Typography>Weight:</Typography>
                                                     <TextField
                                                         variant="outlined" size="small"
-                                                        key={`weight-${dayData.weight}`}
-                                                        defaultValue={dayData.weight || 0}
+                                                        value={editValues.weight}
+                                                        onChange={(e) => handleInputChange('weight', e.target.value)}
                                                         onBlur={(e) => handleUpdateStat('weight', e.target.value)}
                                                         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                         sx={customInputStyle}
@@ -456,8 +588,8 @@ export default function Dashboard() {
                                                     <Typography sx={{ fontWeight: 'bold', color: '#006fa5' }}>Steps:</Typography>
                                                     <TextField
                                                         variant="outlined" size="small"
-                                                        key={`step-${dayData.steps}`}
-                                                        defaultValue={dayData.steps || 0}
+                                                        value={editValues.steps}
+                                                        onChange={(e) => handleInputChange('steps', e.target.value)}
                                                         onBlur={(e) => handleUpdateStat('steps', e.target.value)}
                                                         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                                         sx={{ ...customInputStyle, '& .MuiInputBase-input': { color: '#006fa5', fontWeight: 'bold', textAlign: 'center', padding: '6px' } }}
@@ -570,8 +702,8 @@ export default function Dashboard() {
                             <Typography variant="h6" gutterBottom sx={{ fontSize: '1.1rem', mb: 1 }}>Notes</Typography>
                             <TextField
                                 fullWidth multiline variant="outlined" rows={4}
-                                key={`note-${dayData.notes}`}
-                                defaultValue={dayData.notes || ''}
+                                value={editValues.notes}
+                                onChange={(e) => handleInputChange('notes', e.target.value)}
                                 onBlur={(e) => handleUpdateNotes(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
                                 sx={{ backgroundColor: '#4a4a4a', borderRadius: 1, textarea: { color: 'white' } }}
@@ -750,6 +882,16 @@ export default function Dashboard() {
                     </Button>
                 </DialogActions>
             </Dialog>
+            <Snackbar
+                open={toast.open}
+                autoHideDuration={4000}
+                onClose={handleCloseToast}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            >
+                <Alert onClose={handleCloseToast} severity={toast.severity} sx={{ width: '100%' }}>
+                    {toast.message}
+                </Alert>
+            </Snackbar>
         </Box>
     )
 }

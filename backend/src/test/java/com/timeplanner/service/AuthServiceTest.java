@@ -92,7 +92,7 @@ class AuthServiceTest
     void verifyRegisterOtp_Success_VerifiesUser()
     {
         mockUser.setIsVerified(false);
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         authService.verifyRegisterOtp(EMAIL, VALID_OTP);
         assertTrue(mockUser.getIsVerified());
         assertNull(mockUser.getOtpCode());
@@ -104,7 +104,7 @@ class AuthServiceTest
     {
         mockUser.setIsVerified(false);
         mockUser.setOtpExpiry(LocalDateTime.now().minusMinutes(1));
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         RuntimeException exception = assertThrows(RuntimeException.class,
                 () -> authService.verifyRegisterOtp(EMAIL, VALID_OTP));
         assertEquals("OTP Code has expired. Please request a new one", exception.getMessage());
@@ -114,7 +114,7 @@ class AuthServiceTest
     @Test
     void initiateLogin_Success_UpdatesOtpAndSendsEmail()
     {
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         authService.initiateLogin(EMAIL, RAW_PASSWORD);
         verify(userRepository, times(1)).editUser(mockUser);
         verify(emailService, times(1)).sendOtpEmail(eq(EMAIL), anyString());
@@ -123,7 +123,7 @@ class AuthServiceTest
     @Test
     void initiateLogin_WrongPassword_ThrowsException()
     {
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         RuntimeException exception = assertThrows(RuntimeException.class,
                 () -> authService.initiateLogin(EMAIL, "wrongPassword"));
         assertEquals("Invalid email or password.", exception.getMessage());
@@ -133,7 +133,7 @@ class AuthServiceTest
     void initiateLogin_UnverifiedAccount_ThrowsUnverifiedException()
     {
         mockUser.setIsVerified(false);
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         assertThrows(UnverifiedAccountException.class,
                 () -> authService.initiateLogin(EMAIL, RAW_PASSWORD));
     }
@@ -141,13 +141,13 @@ class AuthServiceTest
     @Test
     void finalizeLogin_SuccessWithRememberMe_ReturnsBothTokens()
     {
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         when(jwtService.generateToken(mockUser)).thenReturn("jwt-access-token");
         when(refreshTokenService.createRefreshToken(mockUser.getId())).thenReturn(mockRefreshToken);
-        Map<String, String> result = authService.finalizeLogin(EMAIL, VALID_OTP, true);
+        Map<String, Object> result = authService.finalizeLogin(EMAIL, VALID_OTP, true);
         assertEquals("jwt-access-token", result.get("accessToken"));
         assertEquals("refresh-uuid-123", result.get("refreshToken"));
-        assertEquals("1", result.get("userId"));
+        assertEquals(1L, result.get("userId"));
         assertEquals(USERNAME, result.get("username"));
         assertNull(mockUser.getOtpCode());
         verify(userRepository, times(1)).editUser(mockUser);
@@ -156,7 +156,7 @@ class AuthServiceTest
     @Test
     void finalizeLogin_InvalidOtp_ThrowsException()
     {
-        when(userRepository.getUserByEmail(EMAIL)).thenReturn(mockUser);
+        when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
         RuntimeException exception = assertThrows(RuntimeException.class,
                 () -> authService.finalizeLogin(EMAIL, "000000", false));
         assertEquals("Invalid OTP Code", exception.getMessage());

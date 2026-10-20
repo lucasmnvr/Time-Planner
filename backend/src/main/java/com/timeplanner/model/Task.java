@@ -1,5 +1,6 @@
 package com.timeplanner.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -11,6 +12,7 @@ import java.time.LocalTime;
 @Table(name="tasks")
 public class Task extends Entity<Long>
 {
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name="day_id",nullable = false)
     private Day day;

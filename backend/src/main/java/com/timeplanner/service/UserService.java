@@ -2,22 +2,27 @@ package com.timeplanner.service;
 
 import com.timeplanner.model.User;
 import com.timeplanner.repository.UserRepositoryInterface;
-import jakarta.persistence.NoResultException;
-import org.mindrot.jbcrypt.BCrypt;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserService implements UserServiceInterface
 {
     private final UserRepositoryInterface userRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     @Autowired
-    public UserService(UserRepositoryInterface userRepo)
+    public UserService(UserRepositoryInterface userRepo, PasswordEncoder passwordEncoder, RefreshTokenService refreshTokenService)
     {
         this.userRepo=userRepo;
+        this.passwordEncoder=passwordEncoder;
+        this.refreshTokenService=refreshTokenService;
     }
 
+    @Transactional
     public User editUserAccount(Long id, String username, String email, String password) throws RuntimeException, IllegalArgumentException
     {
         User user=userRepo.getUserById(id);
@@ -34,16 +39,18 @@ public class UserService implements UserServiceInterface
         }
         if (password!=null && !password.isEmpty())
         {
-            String hashed=BCrypt.hashpw(password,BCrypt.gensalt(12));
+            String hashed=passwordEncoder.encode(password);
             user.setPassword(hashed);
         }
         return userRepo.editUser(user);
     }
 
+    @Transactional
     public void deleteUserAccount(Long id) throws RuntimeException
     {
         User user=userRepo.getUserById(id);
         if (user==null) throw new RuntimeException("User not found!");
-        else userRepo.deleteUser(user);
+        refreshTokenService.deleteByUserId(id);
+        userRepo.deleteUser(user);
     }
 }
