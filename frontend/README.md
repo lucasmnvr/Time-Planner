@@ -1,75 +1,20 @@
-# React + TypeScript + Vite
+# Time Planner frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, TypeScript, Vite, and Material UI power the Time Planner interface. The app includes registration and login with email codes, a protected daily dashboard for tasks and meals, and a recipe library.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install Node.js and npm.
+2. Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's browser-accessible URL, usually `http://localhost:8080`.
+3. Run `npm ci` and `npm run dev` from this folder.
+4. Open `http://localhost:5173`. Start the backend and PostgreSQL separately; see the [project README](../README.md).
 
-## React Compiler
+Vite reads `.env` at startup, so restart the dev server after changing it. The API client sends credentials for refresh-token cookies and attaches the access token to requests.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Build and checks
 
-## Expanding the ESLint configuration
+- `npm run build`: TypeScript check and production bundle in `dist/`.
+- `npm run preview`: serve the built bundle locally.
+- `npm run lint`: ESLint check.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+The Docker image builds the frontend with a public `VITE_API_URL` build argument and serves it with Nginx. Browser routes fall back to `index.html` so direct navigation to `/dashboard` and `/recipes` works. Do not put secrets in `VITE_` variables because Vite includes them in the browser bundle.

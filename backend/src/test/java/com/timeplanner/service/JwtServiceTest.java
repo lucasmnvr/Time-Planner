@@ -26,6 +26,7 @@ class JwtServiceTest {
         ReflectionTestUtils.setField(jwtService, "secretKey", TEST_SECRET);
         ReflectionTestUtils.setField(jwtService, "jwtExpiration", TEST_EXPIRATION);
         mockUser = new User();
+        mockUser.setId(1L);
         mockUser.setEmail("test@gmail.com");
     }
 
@@ -39,38 +40,38 @@ class JwtServiceTest {
     }
 
     @Test
-    void extractEmail_Success_ReturnsCorrectEmail()
+    void extractUserId_Success_ReturnsCorrectId()
     {
         String token = jwtService.generateToken(mockUser);
-        String extractedEmail = jwtService.extractEmail(token);
-        assertEquals("test@gmail.com", extractedEmail);
+        String extractedId = jwtService.extractUserId(token);
+        assertEquals("1", extractedId);
     }
 
     @Test
-    void isTokenValid_CorrectTokenAndEmail_ReturnsTrue()
+    void isTokenValid_CorrectTokenAndId_ReturnsTrue()
     {
         String token = jwtService.generateToken(mockUser);
-        boolean isValid = jwtService.isTokenValid(token, "test@gmail.com");
+        boolean isValid = jwtService.isTokenValid(token, "1");
         assertTrue(isValid);
     }
 
     @Test
-    void isTokenValid_WrongEmail_ReturnsFalse()
+    void isTokenValid_WrongId_ReturnsFalse()
     {
         String token = jwtService.generateToken(mockUser);
-        boolean isValid = jwtService.isTokenValid(token, "hacker@gmail.com");
+        boolean isValid = jwtService.isTokenValid(token, "2");
         assertFalse(isValid);
     }
 
     @Test
-    void extractEmail_ExpiredToken_ThrowsExpiredJwtException()
+    void extractUserId_ExpiredToken_ThrowsExpiredJwtException()
     {
         String expiredToken = Jwts.builder()
-                .subject(mockUser.getEmail())
+                .subject(String.valueOf(mockUser.getId()))
                 .issuedAt(new Date(System.currentTimeMillis() - 10000))
                 .expiration(new Date(System.currentTimeMillis() - 5000))
                 .signWith(Keys.hmacShaKeyFor(TEST_SECRET.getBytes()))
                 .compact();
-        assertThrows(ExpiredJwtException.class, () -> jwtService.extractEmail(expiredToken));
+        assertThrows(ExpiredJwtException.class, () -> jwtService.extractUserId(expiredToken));
     }
 }

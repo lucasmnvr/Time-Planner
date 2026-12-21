@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+src/main/resources/application-local.properties
+.gradle/
+build/

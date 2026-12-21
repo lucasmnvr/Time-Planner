@@ -54,6 +54,7 @@ class MealServiceTest
         mockDay.setUser(mockUser);
         mockRecipe = new Recipe();
         mockRecipe.setId(RECIPE_ID);
+        mockRecipe.setUser(mockUser);
         mockMeal = new Meal(mockDay, mockRecipe, SERVINGS);
         mockMeal.setId(MEAL_ID);
     }
@@ -152,6 +153,7 @@ class MealServiceTest
     {
         Recipe newRecipe = new Recipe();
         newRecipe.setId(999L);
+        newRecipe.setUser(mockUser);
         when(mealRepo.getMealById(MEAL_ID)).thenReturn(mockMeal);
         when(recipeRepo.getRecipeById(999L)).thenReturn(newRecipe);
         when(mealRepo.editMeal(any(Meal.class))).thenReturn(mockMeal);

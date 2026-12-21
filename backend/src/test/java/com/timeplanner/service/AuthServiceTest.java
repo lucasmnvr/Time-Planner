@@ -33,6 +33,8 @@ class AuthServiceTest
     private JwtService jwtService;
     @Mock
     private RefreshTokenService refreshTokenService;
+    @Mock
+    private PasswordEncoder injectedPasswordEncoder;
 
     @InjectMocks
     private AuthService authService;
@@ -69,6 +71,7 @@ class AuthServiceTest
     {
         when(userRepository.isEmailAvailable(EMAIL, -1L)).thenReturn(true);
         when(userRepository.isUsernameAvailable(USERNAME, -1L)).thenReturn(true);
+        when(injectedPasswordEncoder.encode(RAW_PASSWORD)).thenReturn(passwordEncoder.encode(RAW_PASSWORD));
         authService.registerUser(USERNAME, EMAIL, RAW_PASSWORD);
         verify(userRepository).addUser(userCaptor.capture());
         User savedUser = userCaptor.getValue();
@@ -115,6 +118,7 @@ class AuthServiceTest
     void initiateLogin_Success_UpdatesOtpAndSendsEmail()
     {
         when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
+        when(injectedPasswordEncoder.matches(RAW_PASSWORD, mockUser.getPassword())).thenReturn(true);
         authService.initiateLogin(EMAIL, RAW_PASSWORD);
         verify(userRepository, times(1)).editUser(mockUser);
         verify(emailService, times(1)).sendOtpEmail(eq(EMAIL), anyString());
@@ -134,6 +138,7 @@ class AuthServiceTest
     {
         mockUser.setIsVerified(false);
         when(userRepository.getUserByEmail(EMAIL)).thenReturn(Optional.ofNullable(mockUser));
+        when(injectedPasswordEncoder.matches(RAW_PASSWORD, mockUser.getPassword())).thenReturn(true);
         assertThrows(UnverifiedAccountException.class,
                 () -> authService.initiateLogin(EMAIL, RAW_PASSWORD));
     }

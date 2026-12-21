@@ -7,6 +7,7 @@ import com.timeplanner.dto.VerifyDTO;
 import com.timeplanner.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -20,11 +21,17 @@ import java.util.Map;
 public class AuthController
 {
     private final AuthService authService;
+    private final boolean cookieSecure;
+    private final String cookieSameSite;
 
     @Autowired
-    public AuthController(AuthService authService)
+    public AuthController(AuthService authService,
+                          @Value("${app.auth.cookie-secure}") boolean cookieSecure,
+                          @Value("${app.auth.cookie-same-site}") String cookieSameSite)
     {
         this.authService = authService;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
     }
 
     @PostMapping("/register")
@@ -53,15 +60,16 @@ public class AuthController
     {
         Map<String, Object> tokens=authService.finalizeLogin(dto.email(), dto.otpCode(), dto.rememberMe());
         String accessToken=tokens.get("accessToken").toString();
-        String refreshToken=tokens.get("refreshToken").toString();
+        Object refreshTokenValue=tokens.get("refreshToken");
         Long userId = Long.parseLong(tokens.get("userId").toString());
         String username = tokens.get("username").toString();
 
-        if (refreshToken!=null)
+        if (refreshTokenValue!=null)
         {
-            ResponseCookie cookie= ResponseCookie.from("refreshToken", refreshToken)
+            ResponseCookie cookie= ResponseCookie.from("refreshToken", refreshTokenValue.toString())
                     .httpOnly(true)
-                    .secure(false) ///
+                    .secure(cookieSecure)
+                    .sameSite(cookieSameSite)
                     .path("/")
                     .maxAge(30*24*60*60)
                     .build();
@@ -89,7 +97,8 @@ public class AuthController
         }
         ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false) ///
+                .secure(cookieSecure)
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(0)
                 .build();

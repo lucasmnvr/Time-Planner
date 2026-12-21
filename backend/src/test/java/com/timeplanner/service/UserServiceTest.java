@@ -9,6 +9,7 @@ import org.mindrot.jbcrypt.BCrypt;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -18,6 +19,10 @@ public class UserServiceTest
 {
     @Mock
     private UserRepositoryInterface userRepo;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+    @Mock
+    private RefreshTokenService refreshTokenService;
     @InjectMocks
     private UserService userService;
 
@@ -89,6 +94,7 @@ public class UserServiceTest
     void editUserAccount_EditPassword_UpdatesAndReturns()
     {
         when(userRepo.getUserById(USER_ID)).thenReturn(mockUser);
+        when(passwordEncoder.encode(newPassword)).thenReturn(BCrypt.hashpw(newPassword, BCrypt.gensalt()));
         when(userRepo.editUser(any(User.class))).thenReturn(mockUser);
         User result=userService.editUserAccount(USER_ID,null,null,newPassword);
         assertTrue(BCrypt.checkpw(newPassword, result.getPassword()), "Hash-ul generat nu este valid pentru parola dată!");

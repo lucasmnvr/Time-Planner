@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -168,7 +169,7 @@ public class DayServiceTest
     void getDay_Success_ReturnsDay()
     {
         when(userRepo.getUserById(USER_ID)).thenReturn(mockUser);
-        when(dayRepo.getDayByDate(TEST_DATE, mockUser)).thenReturn(mockDay);
+        when(dayRepo.getDayByDate(TEST_DATE, mockUser)).thenReturn(Optional.of(mockDay));
         Day result = dayService.getDay(USER_ID, TEST_DATE);
         assertNotNull(result);
         assertEquals(TEST_DATE, result.getDate());
@@ -189,7 +190,7 @@ public class DayServiceTest
         mockDay.setUser(mockUser);
 
         when(userRepo.getUserById(userId)).thenReturn(mockUser);
-        when(dayRepo.getDayByDate(date, mockUser)).thenReturn(mockDay);
+        when(dayRepo.getDayByDate(date, mockUser)).thenReturn(Optional.of(mockDay));
         Day result=dayService.getDay(userId, date);
 
         assertNotNull(result, "Returned day should not be null");
